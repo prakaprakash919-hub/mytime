@@ -1,0 +1,2878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyFlow — Your Learning OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════
+   ROOT VARIABLES & RESET
+═══════════════════════════════════════════════════════ */
+:root {
+  --bg: #06060f;
+  --bg2: #0d0d1a;
+  --surface: #12121f;
+  --surface2: #1a1a2e;
+  --surface3: #222238;
+  --surface4: #2a2a45;
+  --border: #2e2e50;
+  --border2: #3a3a60;
+
+  --v1: #a78bfa;   /* violet */
+  --v2: #818cf8;   /* indigo */
+  --p1: #f472b6;   /* pink */
+  --p2: #fb7185;   /* rose */
+  --c1: #34d399;   /* emerald */
+  --c2: #2dd4bf;   /* teal */
+  --y1: #fbbf24;   /* amber */
+  --y2: #f97316;   /* orange */
+  --b1: #38bdf8;   /* sky */
+  --b2: #60a5fa;   /* blue */
+  --r1: #f87171;   /* red */
+
+  --text: #e2e2f0;
+  --text2: #8888aa;
+  --text3: #55556a;
+
+  --g-violet: linear-gradient(135deg,#a78bfa,#818cf8);
+  --g-pink:   linear-gradient(135deg,#f472b6,#fb7185);
+  --g-teal:   linear-gradient(135deg,#34d399,#2dd4bf);
+  --g-amber:  linear-gradient(135deg,#fbbf24,#f97316);
+  --g-sky:    linear-gradient(135deg,#38bdf8,#60a5fa);
+  --g-full:   linear-gradient(135deg,#a78bfa,#f472b6,#fbbf24);
+
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --sb-width: 260px;
+  --nav-h: 60px;
+}
+
+/* EXAM COUNTDOWN MODAL */
+.exam-modal {
+  background:var(--surface); border:1px solid rgba(52,211,153,0.25);
+  border-radius:var(--radius-xl); padding:30px;
+  width:92%; max-width:520px; animation:fadeUp 0.3s ease; position:relative;
+}
+.exam-modal-title { font-family:'Outfit',sans-serif; font-weight:900; font-size:1.25rem; margin-bottom:4px; display:flex; align-items:center; gap:10px; }
+.exam-modal-sub { font-size:0.7rem; color:var(--text2); margin-bottom:22px; }
+.exam-close { position:absolute; top:14px; right:14px; width:30px; height:30px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface2); color:var(--text2); cursor:pointer; font-size:1rem; display:flex; align-items:center; justify-content:center; transition:all 0.2s; }
+.exam-close:hover { border-color:var(--p2); color:var(--p2); }
+.exam-add-row { display:grid; grid-template-columns:1fr 1fr auto; gap:10px; align-items:end; margin-bottom:18px; }
+.exam-field label { display:block; font-size:0.6rem; color:var(--text2); text-transform:uppercase; letter-spacing:1px; margin-bottom:5px; font-weight:600; }
+.exam-field input { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:9px 12px; font-family:'Space Grotesk',sans-serif; font-size:0.8rem; color:var(--text); outline:none; transition:border-color 0.2s; }
+.exam-field input:focus { border-color:var(--c1); }
+.exam-add-btn { padding:9px 18px; border-radius:var(--radius-sm); background:var(--g-teal); border:none; color:#000; font-family:'Outfit',sans-serif; font-weight:800; font-size:0.82rem; cursor:pointer; transition:opacity 0.2s; white-space:nowrap; }
+.exam-add-btn:hover { opacity:0.85; }
+.exam-list { display:flex; flex-direction:column; gap:10px; max-height:340px; overflow-y:auto; }
+.exam-item { background:var(--surface2); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; display:flex; align-items:center; gap:14px; transition:all 0.2s; position:relative; overflow:hidden; }
+.exam-item::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; }
+.exam-item:hover { border-color:var(--c1); }
+.exam-item-info { flex:1; }
+.exam-item-name { font-family:'Outfit',sans-serif; font-weight:700; font-size:0.92rem; color:var(--text); }
+.exam-item-date { font-size:0.65rem; color:var(--text2); margin-top:2px; }
+.exam-countdown-box { text-align:center; flex-shrink:0; }
+.exam-days-num { font-family:'Outfit',sans-serif; font-weight:900; font-size:2rem; line-height:1; }
+.exam-days-lbl { font-size:0.58rem; color:var(--text2); text-transform:uppercase; letter-spacing:1px; }
+.exam-del { width:24px; height:24px; border-radius:6px; border:1px solid var(--border); background:transparent; color:var(--text3); cursor:pointer; font-size:0.72rem; display:flex; align-items:center; justify-content:center; transition:all 0.2s; flex-shrink:0; }
+.exam-del:hover { border-color:var(--p2); color:var(--p2); }
+.exam-urgent { animation:urgent-pulse 1.5s infinite; }
+@keyframes urgent-pulse { 0%,100%{box-shadow:0 0 0 0 rgba(251,113,133,0.3);}50%{box-shadow:0 0 0 8px rgba(251,113,133,0);} }
+
+/* BACKGROUND TIMER INDICATOR */
+.bg-timer-bar { position:fixed; top:var(--nav-h); left:0; right:0; z-index:150; height:3px; background:linear-gradient(90deg,var(--v1),var(--p1),var(--c1)); display:none; animation:shimmer 2s linear infinite; }
+@keyframes shimmer { 0%{background-position:0% 50%;}100%{background-position:200% 50%;} }
+.bg-timer-bar.visible { display:block; }
+.bg-running-badge { position:fixed; bottom:20px; right:20px; z-index:190; background:var(--surface); border:1px solid var(--v1); border-radius:var(--radius); padding:10px 16px; display:none; align-items:center; gap:10px; box-shadow:0 8px 32px rgba(0,0,0,0.5); animation:fadeUp 0.3s ease; }
+.bg-running-badge.show { display:flex; }
+.brb-dot { width:8px; height:8px; border-radius:50%; background:var(--c1); animation:blink 1s infinite; flex-shrink:0; }
+@keyframes blink { 0%,100%{opacity:1;}50%{opacity:0.2;} }
+.brb-text { font-size:0.72rem; color:var(--text); }
+.brb-text strong { color:var(--v1); font-family:'JetBrains Mono',monospace; }
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.5;
+}
+
+/* Animated background */
+body::before {
+  content:'';
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 40% at 10% 20%, rgba(167,139,250,0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 35% at 90% 80%, rgba(244,114,182,0.05) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(52,211,153,0.03) 0%, transparent 70%),
+    linear-gradient(rgba(167,139,250,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(167,139,250,0.015) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════════════════ */
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border2); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:var(--v1); }
+
+/* ═══════════════════════════════════════════════════════
+   TOP NAV
+═══════════════════════════════════════════════════════ */
+.topnav {
+  position: fixed; top:0; left:0; right:0; z-index:200;
+  height: var(--nav-h);
+  display: flex; align-items:center; gap:6px;
+  padding: 0 16px;
+  background: rgba(6,6,15,0.88);
+  backdrop-filter: blur(24px) saturate(1.5);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.nav-logo {
+  font-family: 'Outfit', sans-serif;
+  font-weight:900; font-size:1.2rem;
+  background: var(--g-full);
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent;
+  margin-right:8px; letter-spacing:-0.5px;
+  white-space:nowrap;
+}
+
+.nav-btn {
+  display:flex; align-items:center; gap:5px;
+  padding:6px 12px; border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+  background: var(--surface);
+  color: var(--text2);
+  font-family:'Space Grotesk',sans-serif;
+  font-size:0.72rem; font-weight:500;
+  cursor:pointer; transition:all 0.2s;
+  white-space:nowrap; position:relative; overflow:hidden;
+}
+.nav-btn::before {
+  content:''; position:absolute; inset:0;
+  background:var(--g-violet); opacity:0; transition:opacity 0.25s;
+}
+.nav-btn:hover { border-color:var(--v1); color:#fff; }
+.nav-btn:hover::before { opacity:0.12; }
+.nav-btn.active { border-color:var(--v1); color:var(--v1); background:rgba(167,139,250,0.1); }
+.nav-btn .ni { font-size:1rem; position:relative; z-index:1; }
+.nav-btn span { position:relative; z-index:1; }
+
+/* ALARM WIDGET NAV */
+.alarm-nav {
+  display:flex; align-items:center; gap:8px;
+  padding:6px 14px; border-radius:var(--radius-sm);
+  border:1px solid rgba(251,191,36,0.3);
+  background:rgba(251,191,36,0.06);
+  cursor:pointer; transition:all 0.25s;
+}
+.alarm-nav:hover { border-color:var(--y1); background:rgba(251,191,36,0.12); }
+.alarm-nav.running { border-color:var(--y1); animation:pulse-y 2s infinite; }
+.alarm-nav.danger { border-color:var(--p2); background:rgba(251,113,133,0.1); animation:pulse-r 0.6s infinite; }
+@keyframes pulse-y { 0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,0.35);}50%{box-shadow:0 0 0 7px rgba(251,191,36,0);}}
+@keyframes pulse-r { 0%,100%{box-shadow:0 0 0 0 rgba(251,113,133,0.5);}50%{box-shadow:0 0 0 8px rgba(251,113,133,0);}}
+.an-icon { font-size:1.1rem; }
+.an-time { font-family:'Outfit',sans-serif; font-weight:800; font-size:0.85rem; color:var(--y1); letter-spacing:1px; min-width:55px; }
+.alarm-nav.danger .an-time { color:var(--p2); }
+.an-label { font-size:0.58rem; color:var(--text2); }
+
+/* STREAK */
+.streak-badge {
+  margin-left:auto;
+  display:flex; align-items:center; gap:6px;
+  padding:6px 14px; border-radius:20px;
+  background:linear-gradient(135deg,rgba(251,191,36,0.12),rgba(249,115,22,0.08));
+  border:1px solid rgba(251,191,36,0.25);
+  font-size:0.72rem; font-weight:600; color:var(--y1);
+  white-space:nowrap;
+}
+
+/* ═══════════════════════════════════════════════════════
+   LAYOUT — SIDEBAR + CONTENT
+═══════════════════════════════════════════════════════ */
+.app-layout {
+  display:flex;
+  padding-top: var(--nav-h);
+  min-height: 100vh;
+  position:relative; z-index:1;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sb-width);
+  min-height: calc(100vh - var(--nav-h));
+  background: var(--surface);
+  border-right:1px solid var(--border);
+  padding: 20px 0;
+  position: sticky; top: var(--nav-h);
+  height: calc(100vh - var(--nav-h));
+  overflow-y:auto;
+  flex-shrink:0;
+}
+.sb-section-title {
+  font-size:0.6rem; font-weight:700; color:var(--text3);
+  text-transform:uppercase; letter-spacing:2px;
+  padding:0 16px; margin-bottom:8px;
+}
+.sb-add-subject {
+  display:flex; align-items:center; gap:8px;
+  padding:8px 16px; margin-bottom:12px;
+}
+.sb-add-inp {
+  flex:1; background:var(--surface2); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:7px 10px;
+  font-family:'Space Grotesk',sans-serif; font-size:0.72rem;
+  color:var(--text); outline:none; transition:border-color 0.2s;
+}
+.sb-add-inp:focus { border-color:var(--v1); }
+.sb-add-inp::placeholder { color:var(--text3); }
+.sb-add-btn {
+  width:30px; height:30px; border-radius:var(--radius-sm);
+  background:var(--g-violet); border:none;
+  color:#fff; font-size:1.1rem; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:opacity 0.2s; flex-shrink:0;
+}
+.sb-add-btn:hover { opacity:0.8; }
+
+.subject-item {
+  display:flex; align-items:center; gap:8px;
+  padding:9px 16px; cursor:pointer;
+  transition:all 0.2s; position:relative;
+  border-left:3px solid transparent;
+}
+.subject-item:hover { background:var(--surface2); }
+.subject-item.active { background:var(--surface2); border-left-color:var(--v1); }
+.subject-item.active .si-name { color:var(--v1); }
+.si-dot {
+  width:10px; height:10px; border-radius:50%;
+  flex-shrink:0;
+}
+.si-name { font-size:0.82rem; font-weight:500; color:var(--text); flex:1; }
+.si-count {
+  font-size:0.6rem; font-family:'JetBrains Mono',monospace;
+  background:var(--surface3); color:var(--text2);
+  padding:2px 7px; border-radius:20px;
+}
+.si-del {
+  width:18px; height:18px; border-radius:5px;
+  border:1px solid var(--border); background:transparent;
+  color:var(--text3); font-size:0.7rem;
+  display:none; align-items:center; justify-content:center;
+  cursor:pointer; transition:all 0.2s; flex-shrink:0;
+}
+.subject-item:hover .si-del { display:flex; }
+.si-del:hover { border-color:var(--p2); color:var(--p2); }
+.sb-divider { height:1px; background:var(--border); margin:12px 0; }
+
+/* ── CONTENT ── */
+.content {
+  flex:1; min-width:0;
+  padding:24px;
+  overflow-x:hidden;
+}
+
+/* ═══════════════════════════════════════════════════════
+   PANELS
+═══════════════════════════════════════════════════════ */
+.panel { display:none; animation:fadeUp 0.3s ease; }
+.panel.active { display:block; }
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(12px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── PAGE HEADER ── */
+.page-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px; }
+.page-hdr-left h2 {
+  font-family:'Outfit',sans-serif; font-weight:800;
+  font-size:1.6rem; color:var(--text); letter-spacing:-0.5px;
+}
+.page-hdr-left p { font-size:0.78rem; color:var(--text2); margin-top:2px; }
+
+/* ═══════════════════════════════════════════════════════
+   STATS BAR
+═══════════════════════════════════════════════════════ */
+.stats-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px; margin-bottom:24px;
+}
+.stat-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:16px 18px;
+  position:relative; overflow:hidden;
+  transition:transform 0.2s, box-shadow 0.2s;
+}
+.stat-card:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(0,0,0,0.3); }
+.stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+.sc1::before { background:var(--g-violet); }
+.sc2::before { background:var(--g-teal); }
+.sc3::before { background:var(--g-amber); }
+.sc4::before { background:var(--g-pink); }
+.sc5::before { background:var(--g-sky); }
+.stat-lbl { font-size:0.63rem; font-weight:600; color:var(--text2); text-transform:uppercase; letter-spacing:1.5px; }
+.stat-val { font-family:'Outfit',sans-serif; font-weight:800; font-size:1.7rem; margin-top:4px; line-height:1; }
+.stat-sub { font-size:0.63rem; color:var(--text2); margin-top:4px; }
+.sc1 .stat-val { color:var(--v1); }
+.sc2 .stat-val { color:var(--c1); }
+.sc3 .stat-val { color:var(--y1); }
+.sc4 .stat-val { color:var(--p1); }
+.sc5 .stat-val { color:var(--b1); }
+
+/* ═══════════════════════════════════════════════════════
+   TOPIC CARDS
+═══════════════════════════════════════════════════════ */
+.topic-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+
+.topic-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:20px;
+  position:relative; overflow:hidden;
+  transition:all 0.25s;
+}
+.topic-card:hover {
+  border-color:var(--border2);
+  box-shadow:0 12px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(167,139,250,0.1);
+  transform:translateY(-2px);
+}
+.tc-stripe { position:absolute; top:0; left:0; right:0; height:4px; }
+.tc-glow { position:absolute; top:-60px; right:-40px; width:160px; height:160px; border-radius:50%; opacity:0.06; pointer-events:none; }
+
+.tc-head { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:12px; gap:8px; }
+.tc-title { font-family:'Outfit',sans-serif; font-weight:700; font-size:1rem; color:var(--text); }
+.tc-tag {
+  font-size:0.6rem; font-weight:600; color:var(--text2);
+  background:var(--surface2); padding:3px 9px; border-radius:20px;
+  border:1px solid var(--border); margin-top:4px; display:inline-block;
+  text-transform:uppercase; letter-spacing:0.5px;
+}
+.tc-actions { display:flex; gap:5px; flex-shrink:0; }
+.tc-btn {
+  width:28px; height:28px; border-radius:7px;
+  border:1px solid var(--border); background:var(--surface2);
+  color:var(--text2); font-size:0.8rem;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:all 0.2s;
+}
+.tc-btn:hover { border-color:var(--v1); color:var(--v1); background:rgba(167,139,250,0.1); }
+.tc-btn.del:hover { border-color:var(--p2); color:var(--p2); background:rgba(251,113,133,0.1); }
+
+.tc-date-row {
+  display:flex; align-items:center; gap:7px;
+  font-size:0.68rem; color:var(--text2); margin-bottom:12px;
+}
+.tc-date-badge {
+  background:rgba(52,211,153,0.1); color:var(--c1);
+  border:1px solid rgba(52,211,153,0.2);
+  padding:2px 9px; border-radius:20px; font-size:0.63rem; font-weight:600;
+}
+
+/* TIMER INSIDE CARD */
+.tc-timer {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:var(--radius); padding:12px 14px;
+  display:flex; align-items:center; gap:10px;
+  margin-bottom:12px;
+}
+.tc-timer-disp {
+  font-family:'JetBrains Mono',monospace;
+  font-size:1.5rem; font-weight:700; flex:1;
+  letter-spacing:3px;
+}
+.t-btn {
+  padding:6px 14px; border-radius:var(--radius-sm);
+  font-family:'Space Grotesk',sans-serif; font-size:0.7rem; font-weight:600;
+  cursor:pointer; transition:all 0.2s; border:none;
+}
+.t-start { background:var(--g-violet); color:#fff; }
+.t-stop { background:rgba(251,113,133,0.2); color:var(--p2); border:1px solid rgba(251,113,133,0.3) !important; }
+.t-reset { background:var(--surface3); color:var(--text2); border:1px solid var(--border) !important; }
+.t-btn:hover { opacity:0.82; transform:scale(0.97); }
+
+.tc-note {
+  background:var(--surface3); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:10px 12px;
+  width:100%; font-family:'Space Grotesk',sans-serif;
+  font-size:0.74rem; color:var(--text); resize:vertical; min-height:68px;
+  outline:none; transition:border-color 0.2s; line-height:1.6;
+}
+.tc-note:focus { border-color:var(--v1); }
+.tc-note::placeholder { color:var(--text3); }
+
+/* ADD TOPIC CARD */
+.add-topic-card {
+  background:var(--surface); border:2px dashed var(--border);
+  border-radius:var(--radius-lg); padding:20px;
+  display:flex; flex-direction:column; gap:11px;
+  transition:border-color 0.2s;
+}
+.add-topic-card:hover { border-color:var(--v1); }
+.add-card-title {
+  font-family:'Outfit',sans-serif; font-weight:700;
+  font-size:0.8rem; color:var(--text2); text-align:center;
+  text-transform:uppercase; letter-spacing:1.5px;
+}
+.add-inp {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:10px 13px;
+  font-family:'Space Grotesk',sans-serif; font-size:0.8rem;
+  color:var(--text); outline:none; width:100%; transition:border-color 0.2s;
+}
+.add-inp:focus { border-color:var(--v1); }
+.add-inp::placeholder { color:var(--text3); }
+.color-swatches { display:flex; gap:7px; flex-wrap:wrap; }
+.c-swatch {
+  width:24px; height:24px; border-radius:50%;
+  cursor:pointer; border:2px solid transparent;
+  transition:all 0.2s;
+}
+.c-swatch.sel { border-color:#fff; transform:scale(1.25); box-shadow:0 0 0 2px rgba(255,255,255,0.15); }
+.add-submit-btn {
+  background:var(--g-violet); border:none; border-radius:var(--radius-sm);
+  padding:11px; color:#fff; font-family:'Outfit',sans-serif;
+  font-weight:700; font-size:0.82rem; cursor:pointer; transition:opacity 0.2s;
+}
+.add-submit-btn:hover { opacity:0.85; }
+
+/* ═══════════════════════════════════════════════════════
+   EMPTY STATE
+═══════════════════════════════════════════════════════ */
+.empty-state {
+  text-align:center; padding:60px 20px;
+  color:var(--text2); font-size:0.82rem;
+}
+.empty-state .es-icon { font-size:3.5rem; margin-bottom:12px; opacity:0.6; }
+.empty-state .es-title { font-family:'Outfit',sans-serif; font-weight:700; font-size:1.1rem; color:var(--text2); margin-bottom:6px; }
+
+/* ═══════════════════════════════════════════════════════
+   HISTORY
+═══════════════════════════════════════════════════════ */
+.hist-list { display:flex; flex-direction:column; gap:10px; }
+.hist-item {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:14px 18px;
+  display:flex; align-items:center; gap:14px;
+  transition:all 0.2s;
+}
+.hist-item:hover { border-color:var(--border2); transform:translateX(4px); }
+.hist-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.hist-info { flex:1; }
+.hist-topic { font-size:0.85rem; font-weight:600; color:var(--text); }
+.hist-sub { font-size:0.68rem; color:var(--text2); margin-top:2px; }
+.hist-dur { font-family:'Outfit',sans-serif; font-weight:700; font-size:0.95rem; color:var(--c1); }
+
+/* ═══════════════════════════════════════════════════════
+   TASKS
+═══════════════════════════════════════════════════════ */
+.task-form { display:flex; gap:10px; margin-bottom:18px; }
+.task-inp {
+  flex:1; background:var(--surface2); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:10px 14px;
+  font-family:'Space Grotesk',sans-serif; font-size:0.82rem;
+  color:var(--text); outline:none; transition:border-color 0.2s;
+}
+.task-inp:focus { border-color:var(--v1); }
+.task-add-btn {
+  padding:10px 20px; border-radius:var(--radius-sm);
+  background:var(--g-violet); border:none; color:#fff;
+  font-family:'Outfit',sans-serif; font-weight:700; font-size:0.8rem;
+  cursor:pointer; transition:opacity 0.2s;
+}
+.task-add-btn:hover { opacity:0.85; }
+.task-list { display:flex; flex-direction:column; gap:8px; }
+.task-item {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:12px 16px;
+  display:flex; align-items:center; gap:12px;
+  transition:all 0.2s;
+}
+.task-item:hover { border-color:var(--border2); }
+.task-item.done { opacity:0.5; }
+.task-item.done .task-label { text-decoration:line-through; color:var(--text2); }
+.task-check {
+  width:22px; height:22px; border-radius:6px;
+  border:2px solid var(--border); background:transparent;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:all 0.2s; flex-shrink:0; font-size:0.78rem;
+}
+.task-item.done .task-check { background:var(--c1); border-color:var(--c1); color:#000; }
+.task-label { flex:1; font-size:0.82rem; color:var(--text); }
+.task-del {
+  width:24px; height:24px; border-radius:6px;
+  border:1px solid var(--border); background:transparent;
+  color:var(--text3); cursor:pointer; font-size:0.78rem;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.2s;
+}
+.task-del:hover { border-color:var(--p2); color:var(--p2); }
+
+/* ═══════════════════════════════════════════════════════
+   HOURS / CHARTS
+═══════════════════════════════════════════════════════ */
+.hours-tabs { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+.hours-tab {
+  padding:7px 18px; border-radius:20px;
+  border:1px solid var(--border); background:var(--surface);
+  color:var(--text2); font-size:0.72rem; font-weight:500;
+  cursor:pointer; transition:all 0.2s;
+}
+.hours-tab.active { background:var(--v1); border-color:var(--v1); color:#fff; }
+
+.chart-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:24px; margin-bottom:20px;
+}
+.chart-title {
+  font-family:'Outfit',sans-serif; font-weight:700; font-size:0.9rem;
+  color:var(--text2); margin-bottom:16px; text-transform:uppercase;
+  letter-spacing:1px;
+}
+
+/* BAR CHART */
+.bar-chart {
+  display:flex; align-items:flex-end; gap:8px;
+  height:180px; border-bottom:1px solid var(--border);
+  margin-bottom:8px; padding-bottom:0;
+}
+.bar-col { flex:1; display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; }
+.bar-fill {
+  width:100%; border-radius:6px 6px 0 0;
+  min-height:4px; position:relative; cursor:pointer;
+  transition:height 0.7s cubic-bezier(0.34,1.56,0.64,1);
+}
+.bar-fill:hover::after {
+  content:attr(data-tip);
+  position:absolute; bottom:calc(100% + 6px); left:50%;
+  transform:translateX(-50%);
+  background:var(--surface3); border:1px solid var(--border2);
+  padding:4px 10px; border-radius:6px;
+  font-size:0.65rem; color:var(--text); white-space:nowrap; z-index:10;
+}
+.bar-lbl { font-size:0.6rem; color:var(--text2); margin-top:6px; text-align:center; }
+
+/* WEEKLY BAR */
+.week-bar-chart {
+  display:grid; grid-template-columns:repeat(7,1fr);
+  gap:8px; margin-top:16px;
+}
+.wbc-col { display:flex; flex-direction:column; align-items:center; gap:6px; }
+.wbc-bar-wrap { flex:1; width:100%; display:flex; align-items:flex-end; height:120px; }
+.wbc-bar {
+  width:100%; border-radius:6px 6px 0 0;
+  min-height:4px; position:relative; cursor:pointer;
+  transition:height 0.6s cubic-bezier(0.34,1.56,0.64,1);
+}
+.wbc-bar:hover::after {
+  content:attr(data-tip);
+  position:absolute; bottom:calc(100% + 6px); left:50%;
+  transform:translateX(-50%);
+  background:var(--surface3); border:1px solid var(--border2);
+  padding:4px 10px; border-radius:6px;
+  font-size:0.65rem; color:var(--text); white-space:nowrap; z-index:10;
+}
+.wbc-day { font-size:0.62rem; font-weight:600; color:var(--text2); }
+.wbc-val { font-size:0.58rem; font-family:'JetBrains Mono',monospace; color:var(--text2); }
+.wbc-col.today .wbc-day { color:var(--v1); font-weight:700; }
+
+/* HEATMAP */
+.heatmap-grid { display:flex; gap:3px; flex-wrap:wrap; margin-top:12px; }
+.hm-sq {
+  width:14px; height:14px; border-radius:3px;
+  background:var(--surface2); border:1px solid var(--border);
+  cursor:pointer; transition:all 0.15s;
+}
+.hm-sq:hover { transform:scale(1.3); }
+.hm-sq.l1 { background:rgba(167,139,250,0.25); border-color:rgba(167,139,250,0.3); }
+.hm-sq.l2 { background:rgba(167,139,250,0.5); border-color:rgba(167,139,250,0.5); }
+.hm-sq.l3 { background:var(--v1); border-color:var(--v1); }
+.hm-sq.today { border-color:var(--y1); box-shadow:0 0 0 2px rgba(251,191,36,0.3); }
+
+/* ═══════════════════════════════════════════════════════
+   CALENDAR & REMINDERS
+═══════════════════════════════════════════════════════ */
+.cal-layout { display:grid; grid-template-columns:1fr 320px; gap:20px; }
+@media(max-width:800px){.cal-layout{grid-template-columns:1fr;}}
+.cal-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:24px;
+}
+.cal-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+.cal-month-lbl { font-family:'Outfit',sans-serif; font-weight:800; font-size:1.1rem; }
+.cal-navs { display:flex; gap:8px; }
+.cal-nav-btn {
+  width:32px; height:32px; border-radius:var(--radius-sm);
+  border:1px solid var(--border); background:var(--surface2);
+  color:var(--text2); cursor:pointer; font-size:1rem;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.2s;
+}
+.cal-nav-btn:hover { border-color:var(--v1); color:var(--v1); }
+.cal-legend { display:flex; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+.legend-item { display:flex; align-items:center; gap:4px; font-size:0.6rem; color:var(--text2); }
+.legend-dot { width:8px; height:8px; border-radius:50%; }
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.cal-day-hd { text-align:center; font-size:0.58rem; color:var(--text3); text-transform:uppercase; letter-spacing:1px; padding:4px 0; font-weight:700; }
+.cal-day {
+  aspect-ratio:1; border-radius:var(--radius-sm);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-size:0.72rem; font-weight:500; cursor:pointer;
+  transition:all 0.18s; position:relative;
+  border:1px solid transparent; gap:2px;
+}
+.cal-day:not(.empty):hover { background:var(--surface2); }
+.cal-day.today { background:rgba(167,139,250,0.15); border-color:var(--v1); color:var(--v1); font-weight:700; }
+.cal-day.selected { border-color:var(--y1); background:rgba(251,191,36,0.08); }
+.cal-day.empty { pointer-events:none; }
+.cal-dots { display:flex; gap:2px; position:absolute; bottom:3px; }
+.cdot { width:4px; height:4px; border-radius:50%; }
+
+/* REMINDER PANEL */
+.rem-panel {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:20px;
+  display:flex; flex-direction:column; gap:0;
+}
+.rem-panel-title { font-family:'Outfit',sans-serif; font-weight:700; font-size:1rem; margin-bottom:4px; }
+.rem-date-lbl { font-size:0.68rem; color:var(--text2); margin-bottom:14px; min-height:18px; }
+.rem-form { display:none; flex-direction:column; gap:9px; margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--border); }
+.rem-inp {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:9px 12px;
+  font-family:'Space Grotesk',sans-serif; font-size:0.78rem;
+  color:var(--text); outline:none; width:100%;
+  transition:border-color 0.2s;
+}
+.rem-inp:focus { border-color:var(--p1); }
+.rem-inp::placeholder { color:var(--text3); }
+.rem-2col { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.prio-row { display:flex; gap:6px; }
+.prio-btn {
+  flex:1; padding:6px 4px; border-radius:var(--radius-sm);
+  border:1px solid var(--border); background:var(--surface2);
+  font-size:0.63rem; cursor:pointer; transition:all 0.2s;
+  font-family:'Space Grotesk',sans-serif; color:var(--text2);
+}
+.prio-btn.ph.sel { background:rgba(251,113,133,0.15); border-color:var(--p2); color:var(--p2); }
+.prio-btn.pm.sel { background:rgba(251,191,36,0.15); border-color:var(--y1); color:var(--y1); }
+.prio-btn.pl.sel { background:rgba(52,211,153,0.15); border-color:var(--c1); color:var(--c1); }
+.rem-add-btn {
+  padding:9px; border-radius:var(--radius-sm);
+  background:var(--g-pink); border:none; color:#fff;
+  font-family:'Outfit',sans-serif; font-weight:700;
+  font-size:0.78rem; cursor:pointer; transition:opacity 0.2s;
+}
+.rem-add-btn:hover { opacity:0.85; }
+.rem-list { display:flex; flex-direction:column; gap:8px; max-height:360px; overflow-y:auto; }
+.rem-item {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:10px 12px;
+  display:flex; align-items:flex-start; gap:9px; transition:all 0.2s;
+}
+.rem-item:hover { border-color:var(--p1); }
+.rem-prio-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+.rem-info { flex:1; }
+.rem-title { font-size:0.78rem; font-weight:500; color:var(--text); }
+.rem-meta { font-size:0.6rem; color:var(--text2); margin-top:2px; }
+.rem-del {
+  width:20px; height:20px; border-radius:5px;
+  border:1px solid var(--border); background:transparent;
+  color:var(--text3); cursor:pointer; font-size:0.68rem;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.2s; flex-shrink:0;
+}
+.rem-del:hover { border-color:var(--p2); color:var(--p2); }
+.rem-empty { text-align:center; padding:28px 10px; color:var(--text2); font-size:0.72rem; }
+.rem-empty-icon { font-size:2rem; margin-bottom:8px; }
+
+/* ═══════════════════════════════════════════════════════
+   WEEKLY TIMETABLE
+═══════════════════════════════════════════════════════ */
+.tt-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:10px; }
+.tt-add-btn {
+  display:flex; align-items:center; gap:6px;
+  padding:8px 18px; border-radius:var(--radius-sm);
+  background:var(--g-teal); border:none; color:#000;
+  font-family:'Outfit',sans-serif; font-weight:700; font-size:0.82rem;
+  cursor:pointer; transition:opacity 0.2s;
+}
+.tt-add-btn:hover { opacity:0.85; }
+
+.tt-grid {
+  display:grid; grid-template-columns:70px repeat(7,1fr);
+  border-radius:var(--radius); overflow:hidden;
+  border:1px solid var(--border);
+}
+.tt-cell {
+  border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  padding:8px 6px; position:relative;
+  min-height:40px;
+}
+.tt-cell:last-child { border-right:none; }
+.tt-cell:nth-child(8n) { border-right:none; }
+.tt-day-hdr {
+  background:var(--surface2); font-family:'Outfit',sans-serif;
+  font-weight:700; font-size:0.72rem; text-align:center;
+  padding:10px 6px; color:var(--text2);
+  border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+.tt-day-hdr.today-col { color:var(--v1); background:rgba(167,139,250,0.08); }
+.tt-time-lbl {
+  background:var(--surface2); font-size:0.6rem;
+  font-family:'JetBrains Mono',monospace; color:var(--text3);
+  display:flex; align-items:center; padding:4px 6px;
+  border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+.tt-entry {
+  border-radius:6px; padding:5px 7px; margin:2px;
+  font-size:0.65rem; font-weight:600; color:#fff;
+  position:relative; cursor:pointer; line-height:1.3;
+  transition:opacity 0.2s;
+}
+.tt-entry:hover { opacity:0.8; }
+.tt-entry-del {
+  position:absolute; top:2px; right:3px;
+  width:14px; height:14px; border-radius:4px;
+  background:rgba(0,0,0,0.25); color:#fff;
+  border:none; cursor:pointer; font-size:0.55rem;
+  display:none; align-items:center; justify-content:center;
+}
+.tt-entry:hover .tt-entry-del { display:flex; }
+.tt-cell-body { background:var(--surface); }
+
+/* ═══════════════════════════════════════════════════════
+   BACKUP
+═══════════════════════════════════════════════════════ */
+.backup-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+.backup-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:20px 22px;
+  display:flex; align-items:center; gap:14px;
+  cursor:pointer; transition:all 0.2s;
+}
+.backup-card:hover { border-color:var(--v1); background:rgba(167,139,250,0.05); transform:translateY(-2px); }
+.bc-icon { font-size:1.8rem; }
+.bc-title { font-weight:600; font-size:0.85rem; }
+.bc-sub { font-size:0.65rem; color:var(--text2); margin-top:2px; }
+
+/* ═══════════════════════════════════════════════════════
+   ALARM MODAL
+═══════════════════════════════════════════════════════ */
+.overlay {
+  display:none; position:fixed; inset:0; z-index:400;
+  background:rgba(0,0,0,0.82); backdrop-filter:blur(16px);
+  align-items:center; justify-content:center;
+}
+.overlay.open { display:flex; }
+
+.alarm-modal {
+  background:var(--surface); border:1px solid rgba(251,191,36,0.2);
+  border-radius:var(--radius-xl); padding:32px;
+  width:92%; max-width:420px;
+  animation:fadeUp 0.3s ease; position:relative;
+}
+.am-close {
+  position:absolute; top:14px; right:14px;
+  width:30px; height:30px; border-radius:var(--radius-sm);
+  border:1px solid var(--border); background:var(--surface2);
+  color:var(--text2); cursor:pointer; font-size:1rem;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.2s;
+}
+.am-close:hover { border-color:var(--p2); color:var(--p2); }
+.am-title { font-family:'Outfit',sans-serif; font-weight:900; font-size:1.3rem; margin-bottom:4px; }
+.am-sub { font-size:0.7rem; color:var(--text2); margin-bottom:20px; }
+
+/* RING */
+.ring-wrap { display:flex; justify-content:center; margin-bottom:20px; }
+.ring-center { position:relative; width:165px; height:165px; display:flex; align-items:center; justify-content:center; }
+.ring-svg { position:absolute; width:165px; height:165px; transform:rotate(-90deg); }
+.ring-bg { fill:none; stroke:var(--surface3); stroke-width:12; }
+.ring-prog { fill:none; stroke:var(--y1); stroke-width:12; stroke-linecap:round; stroke-dasharray:440; stroke-dashoffset:0; transition:stroke-dashoffset 0.9s linear, stroke 0.5s; }
+.ring-inner { display:flex; flex-direction:column; align-items:center; position:relative; z-index:1; }
+.ring-time { font-family:'JetBrains Mono',monospace; font-weight:700; font-size:2rem; color:var(--text); letter-spacing:2px; }
+.ring-lbl { font-size:0.62rem; color:var(--text2); margin-top:3px; max-width:110px; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.preset-lbl { font-size:0.6rem; color:var(--text3); text-transform:uppercase; letter-spacing:2px; margin-bottom:8px; }
+.presets { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; }
+.preset-pill {
+  padding:5px 13px; border-radius:20px;
+  border:1px solid var(--border); background:var(--surface2);
+  color:var(--text2); font-size:0.67rem; font-weight:500;
+  cursor:pointer; transition:all 0.2s;
+}
+.preset-pill:hover { border-color:var(--y1); color:var(--y1); background:rgba(251,191,36,0.08); }
+
+.am-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+.am-field label { display:block; font-size:0.6rem; color:var(--text2); text-transform:uppercase; letter-spacing:1px; margin-bottom:5px; font-weight:600; }
+.am-field input {
+  width:100%; background:var(--surface2); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:9px 12px;
+  font-family:'JetBrains Mono',monospace; font-size:0.85rem;
+  color:var(--text); outline:none; transition:border-color 0.2s;
+}
+.am-field input:focus { border-color:var(--y1); }
+.am-full { margin-bottom:16px; }
+.am-full label { display:block; font-size:0.6rem; color:var(--text2); text-transform:uppercase; letter-spacing:1px; margin-bottom:5px; font-weight:600; }
+.am-full input {
+  width:100%; background:var(--surface2); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:9px 12px;
+  font-family:'Space Grotesk',sans-serif; font-size:0.82rem;
+  color:var(--text); outline:none; transition:border-color 0.2s;
+}
+.am-full input:focus { border-color:var(--y1); }
+.am-btns { display:flex; gap:10px; }
+.am-start {
+  flex:1; padding:12px; border-radius:var(--radius-sm);
+  background:var(--g-amber); border:none; color:#000;
+  font-family:'Outfit',sans-serif; font-weight:800; font-size:0.9rem;
+  cursor:pointer; transition:opacity 0.2s;
+}
+.am-start:hover { opacity:0.85; }
+.am-stop {
+  display:none; padding:12px 16px; border-radius:var(--radius-sm);
+  border:1px solid rgba(251,113,133,0.3); background:rgba(251,113,133,0.1);
+  color:var(--p2); font-family:'Outfit',sans-serif; font-weight:700;
+  font-size:0.85rem; cursor:pointer; transition:all 0.2s;
+}
+.am-stop:hover { background:rgba(251,113,133,0.2); }
+
+/* FIRE OVERLAY */
+.fire-overlay {
+  display:none; position:fixed; inset:0; z-index:600;
+  background:rgba(0,0,0,0.85); backdrop-filter:blur(14px);
+  align-items:center; justify-content:center;
+}
+.fire-overlay.open { display:flex; }
+.fire-card {
+  background:var(--surface); border:2px solid var(--p2);
+  border-radius:var(--radius-xl); padding:44px 36px;
+  text-align:center; max-width:380px; width:92%;
+  animation:fadeUp 0.4s ease;
+  box-shadow:0 0 80px rgba(251,113,133,0.2);
+}
+.fire-emoji { font-size:4rem; display:block; margin-bottom:14px; animation:bell-ring 0.5s infinite; }
+@keyframes bell-ring { 0%,100%{transform:rotate(-8deg);}50%{transform:rotate(8deg);} }
+.fire-title { font-family:'Outfit',sans-serif; font-weight:900; font-size:1.6rem; color:var(--p2); margin-bottom:8px; }
+.fire-msg { font-size:0.8rem; color:var(--text2); margin-bottom:28px; line-height:1.6; }
+.fire-dismiss {
+  padding:13px 40px; border-radius:var(--radius-sm);
+  background:var(--g-pink); border:none; color:#fff;
+  font-family:'Outfit',sans-serif; font-weight:800; font-size:0.9rem;
+  cursor:pointer; transition:opacity 0.2s;
+}
+.fire-dismiss:hover { opacity:0.85; }
+
+/* TIMETABLE MODAL */
+.tt-modal {
+  background:var(--surface); border:1px solid rgba(52,211,153,0.2);
+  border-radius:var(--radius-xl); padding:28px;
+  width:92%; max-width:480px; animation:fadeUp 0.3s ease; position:relative;
+}
+.ttm-title { font-family:'Outfit',sans-serif; font-weight:800; font-size:1.2rem; margin-bottom:4px; }
+.ttm-sub { font-size:0.7rem; color:var(--text2); margin-bottom:20px; }
+.ttm-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+.ttm-field label { display:block; font-size:0.6rem; color:var(--text2); text-transform:uppercase; letter-spacing:1px; margin-bottom:5px; font-weight:600; }
+.ttm-field input, .ttm-field select {
+  width:100%; background:var(--surface2); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:9px 12px;
+  font-family:'Space Grotesk',sans-serif; font-size:0.8rem;
+  color:var(--text); outline:none; transition:border-color 0.2s;
+}
+.ttm-field input:focus, .ttm-field select:focus { border-color:var(--c1); }
+.ttm-field select option { background:var(--surface2); }
+.ttm-color-row { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 14px; }
+.ttm-c-swatch {
+  width:28px; height:28px; border-radius:50%;
+  cursor:pointer; border:2px solid transparent; transition:all 0.2s;
+}
+.ttm-c-swatch.sel { border-color:#fff; transform:scale(1.2); }
+.ttm-add {
+  width:100%; padding:12px; border-radius:var(--radius-sm);
+  background:var(--g-teal); border:none; color:#000;
+  font-family:'Outfit',sans-serif; font-weight:800; font-size:0.88rem;
+  cursor:pointer; transition:opacity 0.2s;
+}
+.ttm-add:hover { opacity:0.85; }
+.ttm-close {
+  position:absolute; top:14px; right:14px;
+  width:30px; height:30px; border-radius:var(--radius-sm);
+  border:1px solid var(--border); background:var(--surface2);
+  color:var(--text2); cursor:pointer; font-size:1rem;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.2s;
+}
+.ttm-close:hover { border-color:var(--p2); color:var(--p2); }
+
+/* DELETE MODAL */
+.del-modal {
+  background:var(--surface); border:1px solid rgba(251,113,133,0.2);
+  border-radius:var(--radius-xl); padding:28px;
+  width:92%; max-width:440px; animation:fadeUp 0.3s ease;
+}
+.del-modal h3 { font-family:'Outfit',sans-serif; font-weight:800; font-size:1.1rem; margin-bottom:10px; }
+.del-modal p { font-size:0.78rem; color:var(--text2); margin-bottom:20px; line-height:1.6; }
+.modal-btns { display:flex; gap:10px; justify-content:flex-end; }
+.mbn { padding:8px 20px; border-radius:var(--radius-sm); font-family:'Space Grotesk',sans-serif; font-size:0.76rem; font-weight:600; cursor:pointer; transition:all 0.2s; }
+.mbn-cancel { background:var(--surface2); border:1px solid var(--border); color:var(--text2); }
+.mbn-danger { background:rgba(251,113,133,0.2); border:1px solid rgba(251,113,133,0.3); color:var(--p2); }
+.mbn-danger:hover { background:rgba(251,113,133,0.3); }
+
+/* TOAST */
+.toast {
+  position:fixed; bottom:24px; left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--surface3); border:1px solid var(--border2);
+  border-radius:var(--radius); padding:10px 22px;
+  font-size:0.76rem; font-weight:500; color:var(--text);
+  opacity:0; transition:all 0.3s; z-index:999; pointer-events:none;
+  white-space:nowrap; box-shadow:0 8px 32px rgba(0,0,0,0.4);
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  .sidebar { width:200px; }
+  :root { --sb-width:200px; }
+  .content { padding:16px; }
+  .stats-grid { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:520px){
+  .sidebar { display:none; }
+  .content { padding:14px; }
+  .topnav { gap:4px; }
+}
+
+/* GLOW DOTS DECORATION */
+.glow-dot {
+  position:absolute; border-radius:50%; pointer-events:none;
+  animation:float-dot 6s ease-in-out infinite;
+}
+@keyframes float-dot { 0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);} }
+
+/* ═══════════════════════════════════════════════════════
+   STUDY NOTIFICATION MODAL
+═══════════════════════════════════════════════════════ */
+.notif-btn-nav {
+  display:flex; align-items:center; gap:6px;
+  padding:6px 13px; border-radius:var(--radius-sm);
+  border:1px solid rgba(52,211,153,0.35);
+  background:rgba(52,211,153,0.07);
+  color:var(--c1); font-size:0.72rem; font-weight:600;
+  cursor:pointer; transition:all 0.2s; white-space:nowrap;
+  font-family:'Space Grotesk',sans-serif;
+}
+.notif-btn-nav:hover { border-color:var(--c1); background:rgba(52,211,153,0.15); }
+.notif-btn-nav.granted { border-color:var(--c1); color:var(--c1); }
+.notif-btn-nav.denied  { border-color:var(--r1); color:var(--r1); background:rgba(248,113,113,0.07); }
+
+.notif-modal {
+  background:var(--surface); border:1px solid rgba(52,211,153,0.25);
+  border-radius:var(--radius-xl); padding:30px;
+  width:92%; max-width:460px; animation:fadeUp 0.3s ease; position:relative;
+}
+.notif-modal-title { font-family:'Outfit',sans-serif; font-weight:900; font-size:1.25rem; margin-bottom:4px; display:flex; align-items:center; gap:10px; }
+.notif-modal-sub   { font-size:0.7rem; color:var(--text2); margin-bottom:22px; line-height:1.6; }
+.notif-close {
+  position:absolute; top:14px; right:14px; width:30px; height:30px;
+  border-radius:var(--radius-sm); border:1px solid var(--border);
+  background:var(--surface2); color:var(--text2); cursor:pointer;
+  font-size:1rem; display:flex; align-items:center; justify-content:center; transition:all 0.2s;
+}
+.notif-close:hover { border-color:var(--p2); color:var(--p2); }
+
+.notif-perm-box {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:var(--radius); padding:16px 18px; margin-bottom:20px;
+  display:flex; align-items:center; gap:14px;
+}
+.notif-perm-icon { font-size:2rem; flex-shrink:0; }
+.notif-perm-text  { flex:1; }
+.notif-perm-title { font-weight:700; font-size:0.88rem; margin-bottom:3px; }
+.notif-perm-desc  { font-size:0.68rem; color:var(--text2); line-height:1.5; }
+.notif-perm-btn {
+  padding:8px 18px; border-radius:var(--radius-sm);
+  background:var(--g-teal); border:none; color:#000;
+  font-family:'Outfit',sans-serif; font-weight:800; font-size:0.78rem;
+  cursor:pointer; transition:opacity 0.2s; white-space:nowrap; flex-shrink:0;
+}
+.notif-perm-btn:hover { opacity:0.85; }
+.notif-perm-btn.denied-btn {
+  background:var(--surface3); color:var(--text2); border:1px solid var(--border);
+}
+
+.notif-section-title {
+  font-size:0.6rem; font-weight:700; color:var(--text3);
+  text-transform:uppercase; letter-spacing:1.5px; margin-bottom:12px;
+}
+.notif-add-row {
+  display:grid; grid-template-columns:1fr 120px auto; gap:10px;
+  align-items:end; margin-bottom:18px;
+}
+.notif-field label {
+  display:block; font-size:0.6rem; color:var(--text2);
+  text-transform:uppercase; letter-spacing:1px; margin-bottom:5px; font-weight:600;
+}
+.notif-field input, .notif-field select {
+  width:100%; background:var(--surface2); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:9px 12px;
+  font-family:'Space Grotesk',sans-serif; font-size:0.8rem;
+  color:var(--text); outline:none; transition:border-color 0.2s;
+}
+.notif-field input:focus, .notif-field select:focus { border-color:var(--c1); }
+.notif-field select option { background:var(--surface2); }
+.notif-add-btn {
+  padding:9px 16px; border-radius:var(--radius-sm);
+  background:var(--g-teal); border:none; color:#000;
+  font-family:'Outfit',sans-serif; font-weight:800; font-size:0.8rem;
+  cursor:pointer; transition:opacity 0.2s; white-space:nowrap;
+}
+.notif-add-btn:hover { opacity:0.85; }
+
+.notif-list { display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto; }
+.notif-item {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:var(--radius); padding:12px 14px;
+  display:flex; align-items:center; gap:12px; transition:all 0.2s;
+}
+.notif-item:hover { border-color:var(--c1); }
+.notif-item-icon { font-size:1.3rem; flex-shrink:0; }
+.notif-item-info { flex:1; }
+.notif-item-label { font-weight:600; font-size:0.85rem; }
+.notif-item-meta  { font-size:0.63rem; color:var(--text2); margin-top:2px; }
+.notif-item-badge {
+  font-family:'JetBrains Mono',monospace; font-size:0.72rem;
+  font-weight:700; color:var(--c1);
+  background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.25);
+  padding:3px 9px; border-radius:20px; flex-shrink:0;
+}
+.notif-item-toggle {
+  width:36px; height:20px; border-radius:10px;
+  border:none; cursor:pointer; position:relative; flex-shrink:0;
+  transition:background 0.2s;
+}
+.notif-item-toggle.on  { background:var(--c1); }
+.notif-item-toggle.off { background:var(--surface3); }
+.notif-item-toggle::after {
+  content:''; position:absolute; top:2px; width:16px; height:16px;
+  border-radius:50%; background:#fff; transition:left 0.2s;
+}
+.notif-item-toggle.on::after  { left:18px; }
+.notif-item-toggle.off::after { left:2px; }
+.notif-del-btn {
+  width:22px; height:22px; border-radius:6px;
+  border:1px solid var(--border); background:transparent;
+  color:var(--text3); cursor:pointer; font-size:0.68rem;
+  display:flex; align-items:center; justify-content:center; transition:all 0.2s; flex-shrink:0;
+}
+.notif-del-btn:hover { border-color:var(--p2); color:var(--p2); }
+
+/* Notification toast (styled differently from main toast) */
+.notif-popup {
+  position:fixed; top:72px; right:16px; z-index:500;
+  background:var(--surface); border:1px solid var(--c1);
+  border-radius:var(--radius); padding:14px 18px;
+  display:none; flex-direction:column; gap:4px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5); max-width:300px;
+  animation:fadeUp 0.3s ease;
+}
+.notif-popup.show { display:flex; }
+.notif-popup-title { font-weight:700; font-size:0.88rem; display:flex; align-items:center; gap:8px; }
+.notif-popup-body  { font-size:0.72rem; color:var(--text2); }
+.notif-popup-close {
+  position:absolute; top:8px; right:8px;
+  width:20px; height:20px; border-radius:5px;
+  border:1px solid var(--border); background:transparent;
+  color:var(--text3); cursor:pointer; font-size:0.65rem;
+  display:flex; align-items:center; justify-content:center;
+}
+
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="nav-logo">StudyFlow</div>
+  <button class="nav-btn active" onclick="showPanel('topics')" id="nb-topics"><span class="ni">📚</span><span>Topics</span></button>
+  <button class="nav-btn" onclick="showPanel('history')" id="nb-history"><span class="ni">🕓</span><span>History</span></button>
+  <button class="nav-btn" onclick="showPanel('timetable')" id="nb-timetable"><span class="ni">📆</span><span>Timetable</span></button>
+  <button class="nav-btn" onclick="showPanel('tasks')" id="nb-tasks"><span class="ni">✅</span><span>Tasks</span></button>
+  <button class="nav-btn" onclick="showPanel('hours')" id="nb-hours"><span class="ni">📊</span><span>Hours</span></button>
+  <button class="nav-btn" onclick="showPanel('calendar')" id="nb-calendar"><span class="ni">📅</span><span>Calendar</span></button>
+  <button class="nav-btn" onclick="showPanel('backup')" id="nb-backup"><span class="ni">💾</span><span>Backup</span></button>
+  <!-- ALARM -->
+  <div class="alarm-nav" id="alarm-nav" onclick="openAlarmModal()">
+    <span class="an-icon">⏰</span>
+    <div>
+      <div class="an-time" id="an-time">Focus Timer</div>
+      <div class="an-label" id="an-label">click to set</div>
+    </div>
+  </div>
+  <!-- EXAM CALCULATOR -->
+  <button class="nav-btn" onclick="openExamModal()" id="nb-exam" style="border-color:rgba(52,211,153,0.4);color:var(--c1);background:rgba(52,211,153,0.06);">
+    <span class="ni">🎯</span><span>Exams</span>
+  </button>
+  <!-- STUDY NOTIFICATION BUTTON -->
+  <button class="notif-btn-nav" id="notif-nav-btn" onclick="openNotifModal()">
+    <span>🔔</span><span id="notif-nav-label">Notify</span>
+  </button>
+  <div class="streak-badge">🔥 <span id="streak-num">0</span> day streak</div>
+</nav>
+
+<!-- BACKGROUND TIMER BAR -->
+<div class="bg-timer-bar" id="bg-timer-bar"></div>
+<!-- BACKGROUND RUNNING BADGE -->
+<div class="bg-running-badge" id="bg-badge">
+  <div class="brb-dot"></div>
+  <div class="brb-text">Timer running — <strong id="bg-badge-time">00:00:00</strong></div>
+</div>
+
+<!-- APP LAYOUT -->
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-section-title">Subjects</div>
+    <div class="sb-add-subject">
+      <input class="sb-add-inp" id="sb-inp" placeholder="New subject…" onkeydown="if(event.key==='Enter')addSubject()">
+      <button class="sb-add-btn" onclick="addSubject()">+</button>
+    </div>
+    <div id="subject-list"></div>
+    <div class="sb-divider"></div>
+    <div class="sb-section-title" style="margin-top:4px;">All Topics</div>
+    <div class="subject-item" id="sb-all" onclick="selectSubject(null)">
+      <div class="si-dot" style="background:var(--g-violet);background:linear-gradient(135deg,#a78bfa,#818cf8)"></div>
+      <div class="si-name">All Subjects</div>
+      <div class="si-count" id="all-count">0</div>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- TOPICS PANEL -->
+    <div class="panel active" id="panel-topics">
+      <div class="page-hdr">
+        <div class="page-hdr-left">
+          <h2 id="topics-heading">All Topics</h2>
+          <p id="topics-subhead">Manage your study topics and timers</p>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card sc1"><div class="stat-lbl">Today</div><div class="stat-val" id="st-today">0h 0m</div><div class="stat-sub">studied today</div></div>
+        <div class="stat-card sc2"><div class="stat-lbl">This Week</div><div class="stat-val" id="st-week">0h 0m</div><div class="stat-sub">weekly total</div></div>
+        <div class="stat-card sc3"><div class="stat-lbl">This Month</div><div class="stat-val" id="st-month">0h 0m</div><div class="stat-sub">monthly total</div></div>
+        <div class="stat-card sc4"><div class="stat-lbl">Topics</div><div class="stat-val" id="st-topics">0</div><div class="stat-sub">active topics</div></div>
+        <div class="stat-card sc5"><div class="stat-lbl">Subjects</div><div class="stat-val" id="st-subjects">0</div><div class="stat-sub">categories</div></div>
+      </div>
+      <div class="topic-grid" id="topic-grid"></div>
+    </div>
+
+    <!-- HISTORY PANEL -->
+    <div class="panel" id="panel-history">
+      <div class="page-hdr"><div class="page-hdr-left"><h2>Study History</h2><p>All recorded study sessions</p></div></div>
+      <div class="hist-list" id="hist-list"></div>
+    </div>
+
+    <!-- TIMETABLE PANEL -->
+    <div class="panel" id="panel-timetable">
+      <div class="tt-header">
+        <div class="page-hdr-left"><h2>Weekly Timetable</h2><p>Plan and colour-code your week</p></div>
+        <button class="tt-add-btn" onclick="openTTModal()">+ Add Entry</button>
+      </div>
+      <div id="tt-wrap"></div>
+    </div>
+
+    <!-- TASKS PANEL -->
+    <div class="panel" id="panel-tasks">
+      <div class="page-hdr"><div class="page-hdr-left"><h2>Quick Tasks</h2><p>Things to get done today</p></div></div>
+      <div class="task-form">
+        <input class="task-inp" id="task-inp" placeholder="Add a task…" onkeydown="if(event.key==='Enter')addTask()">
+        <button class="task-add-btn" onclick="addTask()">+ Add</button>
+      </div>
+      <div class="task-list" id="task-list"></div>
+    </div>
+
+    <!-- HOURS PANEL -->
+    <div class="panel" id="panel-hours">
+      <div class="page-hdr"><div class="page-hdr-left"><h2>Hours Studied</h2><p>Your time investment at a glance</p></div></div>
+      <div class="hours-tabs">
+        <button class="hours-tab active" onclick="showHoursTab('day',this)">Today</button>
+        <button class="hours-tab" onclick="showHoursTab('week',this)">This Week</button>
+        <button class="hours-tab" onclick="showHoursTab('month',this)">This Month</button>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title" id="hours-chart-title">Hourly Breakdown — Today</div>
+        <div class="bar-chart" id="bar-chart"></div>
+        <div id="bar-lbls" style="display:flex;gap:8px;margin-top:4px;"></div>
+      </div>
+      <!-- WEEKLY BREAKDOWN -->
+      <div class="chart-card">
+        <div class="chart-title">Weekly Breakdown — Last 7 Days</div>
+        <div class="week-bar-chart" id="week-bar-chart"></div>
+      </div>
+      <!-- HEATMAP -->
+      <div class="chart-card">
+        <div class="chart-title">🔥 Activity Heatmap — Last 60 Days</div>
+        <div class="heatmap-grid" id="heatmap"></div>
+        <div style="display:flex;gap:12px;margin-top:10px;align-items:center;">
+          <span style="font-size:0.6rem;color:var(--text2);">Less</span>
+          <div style="width:12px;height:12px;border-radius:3px;background:var(--surface2);border:1px solid var(--border);"></div>
+          <div style="width:12px;height:12px;border-radius:3px;" class="hm-sq l1"></div>
+          <div style="width:12px;height:12px;border-radius:3px;" class="hm-sq l2"></div>
+          <div style="width:12px;height:12px;border-radius:3px;" class="hm-sq l3"></div>
+          <span style="font-size:0.6rem;color:var(--text2);">More</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALENDAR PANEL -->
+    <div class="panel" id="panel-calendar">
+      <div class="page-hdr"><div class="page-hdr-left"><h2>Calendar & Reminders</h2><p>Click any date to add important reminders</p></div></div>
+      <div class="cal-layout">
+        <div class="cal-card">
+          <div class="cal-hdr">
+            <div class="cal-month-lbl" id="cal-month-lbl"></div>
+            <div class="cal-navs">
+              <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+              <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+            </div>
+          </div>
+          <div class="cal-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--c1)"></div>Session</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--p1)"></div>Reminder</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--v1)"></div>Today</div>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+        <div class="rem-panel">
+          <div class="rem-panel-title">📌 Reminders</div>
+          <div class="rem-date-lbl" id="rem-date-lbl">← Pick a date to add reminders</div>
+          <div class="rem-form" id="rem-form">
+            <input class="rem-inp" id="rem-title-inp" placeholder="Reminder title…">
+            <div class="rem-2col">
+              <input class="rem-inp" type="time" id="rem-time-inp">
+              <div>
+                <div style="font-size:0.6rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600;">Priority</div>
+                <div class="prio-row">
+                  <button class="prio-btn ph" onclick="setPrio('high',this)">🔴 Hi</button>
+                  <button class="prio-btn pm sel" onclick="setPrio('med',this)">🟡 Med</button>
+                  <button class="prio-btn pl" onclick="setPrio('low',this)">🟢 Lo</button>
+                </div>
+              </div>
+            </div>
+            <button class="rem-add-btn" onclick="addReminder()">+ Add Reminder</button>
+          </div>
+          <div class="rem-list" id="rem-list">
+            <div class="rem-empty"><div class="rem-empty-icon">📅</div>Select a date on the calendar</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BACKUP PANEL -->
+    <div class="panel" id="panel-backup">
+      <div class="page-hdr"><div class="page-hdr-left"><h2>Backup & Restore</h2><p>Keep your data safe</p></div></div>
+      <div class="backup-grid">
+        <div class="backup-card" onclick="exportData()"><div class="bc-icon">📤</div><div><div class="bc-title">Export Backup</div><div class="bc-sub">Download JSON backup file</div></div></div>
+        <div class="backup-card" onclick="document.getElementById('restore-file').click()"><div class="bc-icon">📥</div><div><div class="bc-title">Restore Backup</div><div class="bc-sub">Upload a backup JSON file</div></div></div>
+        <div class="backup-card" onclick="clearAll()"><div class="bc-icon">🗑</div><div><div class="bc-title">Clear All Data</div><div class="bc-sub">Permanently reset everything</div></div></div>
+      </div>
+      <input type="file" id="restore-file" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══ ALARM MODAL ═══ -->
+<div class="overlay" id="alarm-overlay">
+  <div class="alarm-modal">
+    <button class="am-close" onclick="closeAlarmModal()">✕</button>
+    <div class="am-title">⏰ Focus Timer</div>
+    <div class="am-sub">Set a countdown — alarm fires with sound when time's up</div>
+    <div class="ring-wrap">
+      <div class="ring-center">
+        <svg class="ring-svg" viewBox="0 0 165 165">
+          <circle class="ring-bg" cx="82.5" cy="82.5" r="70"/>
+          <circle class="ring-prog" id="ring-prog" cx="82.5" cy="82.5" r="70"/>
+        </svg>
+        <div class="ring-inner">
+          <div class="ring-time" id="ring-time">00:00</div>
+          <div class="ring-lbl" id="ring-lbl">ready</div>
+        </div>
+      </div>
+    </div>
+    <div class="preset-lbl">Quick Presets</div>
+    <div class="presets">
+      <button class="preset-pill" onclick="setPreset(5)">5 min</button>
+      <button class="preset-pill" onclick="setPreset(10)">10 min</button>
+      <button class="preset-pill" onclick="setPreset(15)">15 min</button>
+      <button class="preset-pill" onclick="setPreset(25)">🍅 25 min</button>
+      <button class="preset-pill" onclick="setPreset(45)">45 min</button>
+      <button class="preset-pill" onclick="setPreset(60)">1 hr</button>
+      <button class="preset-pill" onclick="setPreset(90)">1.5 hr</button>
+      <button class="preset-pill" onclick="setPreset(120)">2 hr</button>
+    </div>
+    <div class="am-row">
+      <div class="am-field"><label>Hours</label><input type="number" id="am-h" min="0" max="23" value="0"></div>
+      <div class="am-field"><label>Minutes</label><input type="number" id="am-m" min="0" max="59" value="25"></div>
+    </div>
+    <div class="am-full"><label>Session Label</label><input type="text" id="am-label-inp" placeholder="e.g. Maths Ch.5, Physics revision…"></div>
+    <div class="am-btns">
+      <button class="am-start" id="am-start" onclick="startAlarm()">▶ Start Focus Timer</button>
+      <button class="am-stop" id="am-stop" onclick="stopAlarm()">⏹ Stop</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ALARM FIRE ═══ -->
+<div class="fire-overlay" id="fire-overlay">
+  <div class="fire-card">
+    <span class="fire-emoji">🔔</span>
+    <div class="fire-title">Time's Up!</div>
+    <div class="fire-msg" id="fire-msg">Your focus session is complete. Great work!</div>
+    <button class="fire-dismiss" onclick="dismissAlarm()">✓ Dismiss</button>
+  </div>
+</div>
+
+<!-- ═══ TIMETABLE MODAL ═══ -->
+<div class="overlay" id="tt-overlay">
+  <div class="tt-modal">
+    <button class="ttm-close" onclick="closeTTModal()">✕</button>
+    <div class="ttm-title">📆 Add Timetable Entry</div>
+    <div class="ttm-sub">Schedule a task or class for your weekly planner</div>
+    <div class="ttm-row">
+      <div class="ttm-field">
+        <label>Day</label>
+        <select id="ttm-day">
+          <option value="0">Sunday</option><option value="1">Monday</option>
+          <option value="2">Tuesday</option><option value="3">Wednesday</option>
+          <option value="4">Thursday</option><option value="5">Friday</option>
+          <option value="6">Saturday</option>
+        </select>
+      </div>
+      <div class="ttm-field">
+        <label>Time Slot</label>
+        <select id="ttm-slot">
+          <option value="0">6:00 AM</option><option value="1">7:00 AM</option>
+          <option value="2">8:00 AM</option><option value="3">9:00 AM</option>
+          <option value="4">10:00 AM</option><option value="5">11:00 AM</option>
+          <option value="6">12:00 PM</option><option value="7">1:00 PM</option>
+          <option value="8">2:00 PM</option><option value="9">3:00 PM</option>
+          <option value="10">4:00 PM</option><option value="11">5:00 PM</option>
+          <option value="12">6:00 PM</option><option value="13">7:00 PM</option>
+          <option value="14">8:00 PM</option><option value="15">9:00 PM</option>
+          <option value="16">10:00 PM</option>
+        </select>
+      </div>
+    </div>
+    <div class="ttm-row">
+      <div class="ttm-field" style="grid-column:1/-1">
+        <label>Title / Subject</label>
+        <input type="text" id="ttm-title-inp" placeholder="e.g. Mathematics, Physics Lab, Break…">
+      </div>
+    </div>
+    <div style="font-size:0.6rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-weight:600;">Colour</div>
+    <div class="ttm-color-row" id="ttm-colors"></div>
+    <button class="ttm-add" onclick="addTTEntry()">+ Add to Timetable</button>
+  </div>
+</div>
+
+<!-- ═══ EXAM COUNTDOWN MODAL ═══ -->
+<div class="overlay" id="exam-overlay">
+  <div class="exam-modal">
+    <button class="exam-close" onclick="closeOverlay('exam-overlay')">✕</button>
+    <div class="exam-modal-title">🎯 Exam Countdown</div>
+    <div class="exam-modal-sub">Track days remaining for your exams — stay prepared!</div>
+    <div class="exam-add-row">
+      <div class="exam-field">
+        <label>Exam Name</label>
+        <input type="text" id="exam-name-inp" placeholder="e.g. Physics Final…">
+      </div>
+      <div class="exam-field">
+        <label>Exam Date</label>
+        <input type="date" id="exam-date-inp">
+      </div>
+      <button class="exam-add-btn" onclick="addExam()">+ Add</button>
+    </div>
+    <div class="exam-list" id="exam-list">
+      <div style="text-align:center;padding:30px;color:var(--text2);font-size:0.78rem;">
+        <div style="font-size:2.5rem;margin-bottom:8px;">🎓</div>No exams added yet
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DELETE MODAL ═══ -->
+<div class="overlay" id="del-overlay">
+  <div class="del-modal">
+    <h3>🗑 Delete Topic?</h3>
+    <p>This will permanently delete the topic and all its saved data. This action cannot be undone.</p>
+    <div class="modal-btns">
+      <button class="mbn mbn-cancel" onclick="closeOverlay('del-overlay')">Cancel</button>
+      <button class="mbn mbn-danger" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  CONSTANTS & STATE
+// ═══════════════════════════════════════════════════════
+const SWATCHES = ['#a78bfa','#f472b6','#34d399','#fbbf24','#38bdf8','#fb7185','#a3e635','#f97316','#818cf8','#2dd4bf','#e879f9','#facc15'];
+const TT_COLORS = ['#a78bfa','#f472b6','#34d399','#fbbf24','#38bdf8','#fb7185','#f97316','#818cf8','#2dd4bf','#a3e635','#e879f9','#60a5fa'];
+const TT_SLOTS = ['6:00 AM','7:00 AM','8:00 AM','9:00 AM','10:00 AM','11:00 AM','12:00 PM','1:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM','6:00 PM','7:00 PM','8:00 PM','9:00 PM','10:00 PM'];
+const DAYS_FULL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAYS_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const PRIO_CLR = {high:'#fb7185',med:'#fbbf24',low:'#34d399'};
+const RING_C = 2*Math.PI*70; // ~439.8
+
+let state = {
+  subjects:[],   // {id,name,color}
+  topics:[],     // {id,name,subjectId,date,color,note,savedSeconds}
+  sessions:[],   // {topicId,topicName,topicColor,subject,date,seconds}
+  tasks:[],      // {id,text,done}
+  reminders:[],  // {id,date,title,time,priority,fired}
+  timetable:[],  // {id,day,slot,title,color}
+  exams:[],      // {id,name,date}
+  streak:0,
+  lastStudyDate:null
+};
+
+let timers = {};           // topicId -> {intervalId,seconds,running}
+let pendingDelete = null;
+let calYear, calMonth;
+let selectedCalDate = null;
+let selectedPrio = 'med';
+let selectedSubjectFilter = null;
+let selectedTopicColor = SWATCHES[0];
+let selectedTTColor = TT_COLORS[0];
+
+// ALARM
+let alarmInterval = null;
+let alarmTotal = 0, alarmRemaining = 0, alarmRunning = false, alarmLabel = '';
+let beepInterval = null, beepCtx = null;
+
+// ═══════════════════════════════════════════════════════
+//  PERSIST
+// ═══════════════════════════════════════════════════════
+function save(){ localStorage.setItem('sf_v4', JSON.stringify(state)); }
+function load(){
+  ['sf_v4','sf3','studyflow2','studyflow'].forEach(k=>{
+    if(!localStorage.getItem('sf_v4') && localStorage.getItem(k)){
+      try{ const p=JSON.parse(localStorage.getItem(k));
+        Object.assign(state,p); } catch(e){}
+    }
+  });
+  const d=localStorage.getItem('sf_v4');
+  if(d){ try{ state={...state,...JSON.parse(d)}; }catch(e){} }
+  ['subjects','topics','sessions','tasks','reminders','timetable','exams'].forEach(k=>{ if(!Array.isArray(state[k]))state[k]=[]; });
+}
+
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function fmtTime(s){ return`${pad(Math.floor(s/3600))}:${pad(Math.floor((s%3600)/60))}:${pad(s%60)}`; }
+function fmtHM(s){ return`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m`; }
+function fmtAlarm(s){ const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sc=s%60; return h>0?`${pad(h)}:${pad(m)}:${pad(sc)}`:`${pad(m)}:${pad(sc)}`; }
+function dateKey(y,m,d){ return`${y}-${pad(m+1)}-${pad(d)}`; }
+function today(){ const n=new Date(); return dateKey(n.getFullYear(),n.getMonth(),n.getDate()); }
+
+// ═══════════════════════════════════════════════════════
+//  STREAK
+// ═══════════════════════════════════════════════════════
+function updateStreak(){
+  const t=new Date().toDateString(), y=new Date(Date.now()-86400000).toDateString();
+  if(state.lastStudyDate===t) return;
+  state.streak = state.lastStudyDate===y ? (state.streak||0)+1 : 1;
+  state.lastStudyDate = t;
+  save();
+  document.getElementById('streak-num').textContent = state.streak||0;
+}
+
+// ═══════════════════════════════════════════════════════
+//  PANELS
+// ═══════════════════════════════════════════════════════
+function showPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  document.getElementById('nb-'+id).classList.add('active');
+  if(id==='history') renderHistory();
+  if(id==='hours'){ renderHours('day'); renderWeeklyBars(); renderHeatmap(); }
+  if(id==='calendar') renderCalendar();
+  if(id==='tasks') renderTasks();
+  if(id==='timetable') renderTimetable();
+}
+
+// ═══════════════════════════════════════════════════════
+//  SUBJECTS SIDEBAR
+// ═══════════════════════════════════════════════════════
+function renderSidebar(){
+  const list = document.getElementById('subject-list');
+  list.innerHTML = state.subjects.map(s=>{
+    const cnt = state.topics.filter(t=>t.subjectId===s.id).length;
+    const active = selectedSubjectFilter===s.id ? 'active' : '';
+    return`<div class="subject-item ${active}" id="sb-${s.id}" onclick="selectSubject('${s.id}')">
+      <div class="si-dot" style="background:${s.color}"></div>
+      <div class="si-name">${esc(s.name)}</div>
+      <div class="si-count">${cnt}</div>
+      <button class="si-del" onclick="event.stopPropagation();deleteSubject('${s.id}')">✕</button>
+    </div>`;
+  }).join('');
+  document.getElementById('all-count').textContent = state.topics.length;
+  document.getElementById('st-subjects').textContent = state.subjects.length;
+  document.getElementById('st-topics').textContent = state.topics.length;
+}
+
+function addSubject(){
+  const inp = document.getElementById('sb-inp');
+  const name = inp.value.trim(); if(!name) return;
+  const color = SWATCHES[state.subjects.length % SWATCHES.length];
+  state.subjects.push({id:'sub_'+Date.now(), name, color});
+  inp.value=''; save(); renderSidebar();
+  showToast('📚 Subject added!');
+}
+
+function deleteSubject(id){
+  // move topics to no-subject
+  state.topics.forEach(t=>{ if(t.subjectId===id) t.subjectId=null; });
+  state.subjects = state.subjects.filter(s=>s.id!==id);
+  if(selectedSubjectFilter===id) selectedSubjectFilter=null;
+  save(); renderSidebar(); renderTopics();
+  showToast('Subject deleted');
+}
+
+function selectSubject(id){
+  selectedSubjectFilter = id;
+  document.querySelectorAll('.subject-item').forEach(el=>el.classList.remove('active'));
+  if(id){
+    document.getElementById('sb-'+id)?.classList.add('active');
+    const sub = state.subjects.find(s=>s.id===id);
+    document.getElementById('topics-heading').textContent = sub?.name||'Topics';
+    document.getElementById('topics-subhead').textContent = `Topics in ${sub?.name||'this subject'}`;
+  } else {
+    document.getElementById('sb-all')?.classList.add('active');
+    document.getElementById('topics-heading').textContent = 'All Topics';
+    document.getElementById('topics-subhead').textContent = 'Manage your study topics and timers';
+  }
+  showPanel('topics');
+  renderTopics();
+}
+
+// ═══════════════════════════════════════════════════════
+//  TOPICS
+// ═══════════════════════════════════════════════════════
+function renderTopics(){
+  const grid = document.getElementById('topic-grid');
+  grid.innerHTML = '';
+  const filtered = selectedSubjectFilter
+    ? state.topics.filter(t=>t.subjectId===selectedSubjectFilter)
+    : state.topics;
+
+  if(filtered.length===0 && selectedSubjectFilter){
+    const empty = document.createElement('div');
+    empty.innerHTML = `<div class="empty-state"><div class="es-icon">📭</div><div class="es-title">No topics yet</div><div>Add a topic below to get started</div></div>`;
+    grid.appendChild(empty);
+  }
+
+  filtered.forEach(t=>{
+    if(!timers[t.id]) timers[t.id]={intervalId:null,seconds:t.savedSeconds||0,running:false,startTs:null,baseSeconds:t.savedSeconds||0};
+    const sub = state.subjects.find(s=>s.id===t.subjectId);
+    const c = t.color || SWATCHES[0];
+    const dateStr = t.date ? new Date(t.date+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : 'No date';
+    const card = document.createElement('div');
+    card.className='topic-card'; card.id='tc-'+t.id;
+    card.innerHTML=`
+      <div class="tc-stripe" style="background:linear-gradient(90deg,${c},transparent)"></div>
+      <div class="tc-glow" style="background:${c}"></div>
+      <div class="tc-head">
+        <div>
+          <div class="tc-title">${esc(t.name)}</div>
+          <div class="tc-tag" style="border-color:${sub?sub.color:c}20;color:${sub?sub.color:c}">${sub?esc(sub.name):'General'}</div>
+        </div>
+        <div class="tc-actions">
+          <button class="tc-btn del" onclick="promptDelete('${t.id}')">🗑</button>
+        </div>
+      </div>
+      <div class="tc-date-row">
+        <span>📅</span>
+        <span class="tc-date-badge">${dateStr}</span>
+        <input type="date" style="background:transparent;border:none;color:var(--text2);font-size:0.63rem;font-family:'Space Grotesk',sans-serif;cursor:pointer;outline:none;" value="${t.date||''}" onchange="updateTopicDate('${t.id}',this.value)">
+      </div>
+      <div class="tc-timer">
+        <div class="tc-timer-disp" id="tdisp-${t.id}" style="color:${c}">${fmtTime(timers[t.id].seconds)}</div>
+        <button class="t-btn t-start" id="tbtn-${t.id}" onclick="toggleTimer('${t.id}')">▶ Start</button>
+        <button class="t-btn t-reset" onclick="resetTimer('${t.id}')">↺</button>
+      </div>
+      <textarea class="tc-note" placeholder="📝 Notes for this topic…" onchange="updateNote('${t.id}',this.value)">${esc(t.note||'')}</textarea>
+    `;
+    grid.appendChild(card);
+  });
+
+  // Add card
+  const addCard = document.createElement('div');
+  addCard.className='add-topic-card';
+  const subjectOptions = state.subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  addCard.innerHTML=`
+    <div class="add-card-title">✦ Add New Topic</div>
+    <input class="add-inp" id="new-name" placeholder="Topic name…">
+    <select class="add-inp" id="new-subject-sel" style="cursor:pointer;">
+      <option value="">— No subject —</option>
+      ${subjectOptions}
+    </select>
+    <input type="date" class="add-inp" id="new-date">
+    <div style="font-size:0.6rem;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:1px;">Colour</div>
+    <div class="color-swatches" id="topic-swatches">
+      ${SWATCHES.map((c,i)=>`<div class="c-swatch${i===0?' sel':''}" style="background:${c}" onclick="selectTopicColor(this,'${c}')"></div>`).join('')}
+    </div>
+    <button class="add-submit-btn" onclick="addTopic()">+ Add Topic</button>
+  `;
+  grid.appendChild(addCard);
+
+  const ni = document.getElementById('new-date');
+  if(ni) ni.value=new Date().toISOString().slice(0,10);
+
+  // Pre-select current subject
+  if(selectedSubjectFilter){
+    const sel=document.getElementById('new-subject-sel');
+    if(sel) sel.value=selectedSubjectFilter;
+  }
+
+  updateStats();
+  renderSidebar();
+}
+
+function selectTopicColor(el,c){
+  document.querySelectorAll('#topic-swatches .c-swatch').forEach(d=>d.classList.remove('sel'));
+  el.classList.add('sel'); selectedTopicColor=c;
+}
+
+function addTopic(){
+  const name=document.getElementById('new-name').value.trim();
+  if(!name){showToast('Enter a topic name');return;}
+  const subjectId=document.getElementById('new-subject-sel')?.value||null;
+  const date=document.getElementById('new-date')?.value||'';
+  state.topics.push({id:'tp_'+Date.now(),name,subjectId:subjectId||null,date,color:selectedTopicColor,note:'',savedSeconds:0});
+  save(); renderTopics(); renderSidebar(); showToast('✅ Topic added!');
+}
+
+function updateTopicDate(id,val){ const t=state.topics.find(t=>t.id===id); if(t){t.date=val;save();} }
+function updateNote(id,val){ const t=state.topics.find(t=>t.id===id); if(t){t.note=val;save();} }
+function promptDelete(id){ pendingDelete=id; openOverlay('del-overlay'); }
+function confirmDelete(){
+  if(!pendingDelete)return;
+  const tmr=timers[pendingDelete];
+  if(tmr&&tmr.intervalId)clearInterval(tmr.intervalId);
+  delete timers[pendingDelete];
+  state.topics=state.topics.filter(t=>t.id!==pendingDelete);
+  save(); renderTopics(); renderSidebar(); closeOverlay('del-overlay'); showToast('Topic deleted'); pendingDelete=null;
+}
+
+// ═══════════════════════════════════════════════════════
+//  BACKGROUND-AWARE TOPIC TIMERS
+//  ── STRATEGY ──────────────────────────────────────────
+//  • Each timer stores  startTs = Date.now()  when started.
+//  • Display tick uses  elapsed = Date.now() - startTs  so
+//    any time spent off-screen / phone-locked is included.
+//  • On every "page becomes visible" event we reconcile all
+//    running timers from their startTs — no ticks needed.
+//  • startTs + baseSeconds are written to localStorage every
+//    5 s and on every stop/hide so a crash can be recovered.
+//  • On page load  restoreRunningTimers()  reads the saved
+//    _runningStartTs and picks up exactly where it left off.
+// ═══════════════════════════════════════════════════════
+
+// ── helpers ──────────────────────────────────────────
+function _timerElapsed(tmr){
+  // seconds elapsed since the last Start press
+  if(!tmr.running || !tmr.startTs) return 0;
+  return Math.floor((Date.now() - tmr.startTs) / 1000);
+}
+function _timerTotal(tmr){
+  return tmr.baseSeconds + _timerElapsed(tmr);
+}
+
+// ── start / stop ─────────────────────────────────────
+function toggleTimer(id){
+  const tmr = timers[id];
+  const btn = document.getElementById('tbtn-'+id);
+
+  if(tmr.running){
+    // ── STOP ─────────────────────────────────────────
+    tmr.seconds = _timerTotal(tmr);       // final value
+    clearInterval(tmr.intervalId);
+    tmr.running  = false;
+    tmr.startTs  = null;
+    tmr.intervalId = null;
+
+    btn.textContent = '▶ Start';
+    btn.className   = 't-btn t-start';
+
+    const t = state.topics.find(t=>t.id===id);
+    if(t){
+      t.savedSeconds     = tmr.seconds;
+      delete t._runningStartTs;           // no longer running
+    }
+
+    if(tmr.seconds > 0){
+      const sub = t ? state.subjects.find(s=>s.id===t.subjectId) : null;
+      // Upsert: one record per topic per calendar day.
+      // If we already have a record for this topic today, update its seconds.
+      // This way stopping/restarting never creates duplicate rows.
+      const todayStr = new Date().toDateString();
+      const existing = state.sessions.find(s=>
+        s.topicId===id && new Date(s.date).toDateString()===todayStr
+      );
+      if(existing){
+        existing.seconds = tmr.seconds;   // always the TOTAL for this topic today
+        existing.date    = new Date().toISOString();
+      } else {
+        state.sessions.push({
+          topicId:   id,
+          topicName: t ? t.name  : 'Unknown',
+          topicColor:t ? t.color : '#a78bfa',
+          subject:   sub ? sub.name : '',
+          date:      new Date().toISOString(),
+          seconds:   tmr.seconds
+        });
+      }
+      updateStreak(); save(); updateStats();
+    }
+    updateBgBadge();
+
+  } else {
+    // ── START ─────────────────────────────────────────
+    tmr.baseSeconds = tmr.seconds;        // accumulate previous runs
+    tmr.startTs     = Date.now();
+    tmr.running     = true;
+
+    btn.textContent = '⏹ Stop';
+    btn.className   = 't-btn t-stop';
+
+    // Persist immediately so a crash / reload can recover
+    const t = state.topics.find(t=>t.id===id);
+    if(t){ t.savedSeconds = tmr.seconds; t._runningStartTs = tmr.startTs; }
+    save();
+
+    // Display tick — always re-derives from startTs so
+    // off-screen time is never lost
+    tmr.intervalId = setInterval(()=>{
+      const total = _timerTotal(tmr);
+      tmr.seconds  = total;               // keep in sync for updateStats()
+
+      const el = document.getElementById('tdisp-'+id);
+      if(el) el.textContent = fmtTime(total);
+
+      // Persist every 5 s in case of crash
+      if(total % 5 === 0){
+        const t2 = state.topics.find(t=>t.id===id);
+        if(t2){ t2.savedSeconds = total; t2._runningStartTs = tmr.startTs; }
+        save();
+      }
+      updateBgBadge();
+    }, 1000);
+  }
+}
+
+// ── reset ─────────────────────────────────────────────
+function resetTimer(id){
+  const tmr = timers[id];
+  if(tmr.running){ clearInterval(tmr.intervalId); tmr.running = false; tmr.startTs = null; }
+  tmr.seconds = 0; tmr.baseSeconds = 0; tmr.intervalId = null;
+  const t = state.topics.find(t=>t.id===id);
+  if(t){ t.savedSeconds = 0; delete t._runningStartTs; save(); }
+  const btn = document.getElementById('tbtn-'+id);
+  if(btn){ btn.textContent='▶ Start'; btn.className='t-btn t-start'; }
+  const disp = document.getElementById('tdisp-'+id);
+  if(disp) disp.textContent = '00:00:00';
+  updateBgBadge();
+}
+
+// ── reconcile after screen-off / tab-switch ───────────
+function reconcileTimersOnWake(){
+  let changed = false;
+  Object.keys(timers).forEach(id=>{
+    const tmr = timers[id];
+    if(tmr.running && tmr.startTs){
+      const total = _timerTotal(tmr);
+      tmr.seconds = total;
+      const el = document.getElementById('tdisp-'+id);
+      if(el) el.textContent = fmtTime(total);
+      changed = true;
+    }
+  });
+  if(changed){ updateStats(); updateBgBadge(); }
+  // Also reconcile alarm
+  if(alarmRunning && alarmStartTs){
+    const elapsed = Math.floor((Date.now()-alarmStartTs)/1000);
+    alarmRemaining = Math.max(0, alarmTotal - elapsed);
+    if(alarmRemaining === 0) fireAlarm(); else tickAlarm();
+  }
+}
+
+// ── restore after full page reload / app reopen ───────
+function restoreRunningTimers(){
+  state.topics.forEach(t=>{
+    if(t._runningStartTs != null && t.savedSeconds != null){
+      const elapsed  = Math.floor((Date.now() - t._runningStartTs) / 1000);
+      const recovered = (t.savedSeconds || 0) + elapsed;
+
+      if(!timers[t.id])
+        timers[t.id] = {intervalId:null, seconds:0, running:false, startTs:null, baseSeconds:0};
+
+      const tmr       = timers[t.id];
+      tmr.baseSeconds = t.savedSeconds || 0;
+      tmr.startTs     = t._runningStartTs;
+      tmr.seconds     = recovered;
+      tmr.running     = true;
+
+      clearInterval(tmr.intervalId);
+      tmr.intervalId = setInterval(()=>{
+        const total = _timerTotal(tmr);
+        tmr.seconds = total;
+        const el = document.getElementById('tdisp-'+t.id);
+        if(el) el.textContent = fmtTime(total);
+        if(total % 5 === 0){ t.savedSeconds = total; t._runningStartTs = tmr.startTs; save(); }
+        updateBgBadge();
+      }, 1000);
+
+      const btn = document.getElementById('tbtn-'+t.id);
+      if(btn){ btn.textContent='⏹ Stop'; btn.className='t-btn t-stop'; }
+      const disp = document.getElementById('tdisp-'+t.id);
+      if(disp) disp.textContent = fmtTime(recovered);
+
+      showToast(`⏱ Resumed: "${t.name}" (${fmtHM(recovered)})`);
+    }
+  });
+  updateBgBadge();
+}
+
+// ── background badge ──────────────────────────────────
+function updateBgBadge(){
+  const running = Object.keys(timers).filter(id=>timers[id].running);
+  const bar   = document.getElementById('bg-timer-bar');
+  const badge = document.getElementById('bg-badge');
+  if(!running.length){
+    bar.classList.remove('visible');
+    badge.classList.remove('show');
+    return;
+  }
+  bar.classList.add('visible');
+  badge.classList.add('show');
+  const total = running.reduce((sum,id)=>sum + _timerTotal(timers[id]), 0);
+  const el = document.getElementById('bg-badge-time');
+  if(el) el.textContent = fmtTime(total);
+}
+
+// ── visibility / focus events ─────────────────────────
+// Save timestamps the moment the page hides (screen off, app switch)
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){
+    // Snapshot current state so restore is exact
+    state.topics.forEach(t=>{
+      const tmr = timers[t.id];
+      if(tmr && tmr.running){
+        t.savedSeconds     = _timerTotal(tmr);
+        t._runningStartTs  = tmr.startTs;
+      }
+    });
+    save();
+  } else {
+    // Page is visible again — sync displays
+    reconcileTimersOnWake();
+  }
+});
+
+// pageshow fires on iOS when returning from background / BFcache
+window.addEventListener('pageshow', (e)=>{
+  reconcileTimersOnWake();
+});
+
+// Desktop tab switching
+window.addEventListener('focus', reconcileTimersOnWake);
+
+// Periodic safety sync every 10 s (catches any edge-case drift)
+setInterval(()=>{ if(!document.hidden) reconcileTimersOnWake(); }, 10000);
+
+// ── Wake Lock (keeps screen on during active study) ───
+let wakeLock = null;
+async function requestWakeLock(){
+  if('wakeLock' in navigator){
+    try{ wakeLock = await navigator.wakeLock.request('screen'); }catch(e){}
+  }
+}
+async function releaseWakeLock(){
+  if(wakeLock){ try{ await wakeLock.release(); wakeLock = null; }catch(e){} }
+}
+document.addEventListener('visibilitychange', async()=>{
+  // Re-acquire after phone unlock
+  if(!document.hidden && Object.keys(timers).some(id=>timers[id].running)){
+    await requestWakeLock();
+  }
+});
+
+// ═══════════════════════════════════════════════════════
+//  STATS
+// ═══════════════════════════════════════════════════════
+function updateStats(){
+  const now=new Date(), ts=now.toDateString();
+  const wa=new Date(now-7*86400000), ms=new Date(now.getFullYear(),now.getMonth(),1);
+  let d=0,w=0,mo=0;
+
+  // Sessions store the TOTAL seconds per topic per day (upserted on stop).
+  // For a RUNNING topic its session record holds the last-stopped total;
+  // we add the LIVE delta on top of that (current run not yet stopped).
+  state.sessions.forEach(s=>{
+    const dt=new Date(s.date);
+    // base seconds from the last stop
+    let sec = s.seconds;
+
+    // If this topic is currently running, add the live delta since last start
+    const tmr=timers[s.topicId];
+    const isRunningToday = tmr && tmr.running && dt.toDateString()===ts;
+    if(isRunningToday){
+      // live elapsed since last Start press (not yet counted in s.seconds)
+      sec = _timerTotal(tmr);  // total = base + live
+    }
+
+    if(dt.toDateString()===ts) d+=sec;
+    if(dt>=wa)                 w+=sec;
+    if(dt>=ms)                 mo+=sec;
+  });
+
+  // Running timers that have NO session record yet (never been stopped today)
+  Object.keys(timers).forEach(id=>{
+    const tmr=timers[id];
+    if(!tmr.running) return;
+    const hasSession=state.sessions.some(s=>
+      s.topicId===id && new Date(s.date).toDateString()===ts
+    );
+    if(hasSession) return;  // already counted above
+    const live=_timerTotal(tmr);
+    d+=live; w+=live; mo+=live;
+  });
+
+  document.getElementById('st-today').textContent=fmtHM(d);
+  document.getElementById('st-week').textContent=fmtHM(w);
+  document.getElementById('st-month').textContent=fmtHM(mo);
+}
+
+// ═══════════════════════════════════════════════════════
+//  HISTORY
+// ═══════════════════════════════════════════════════════
+function renderHistory(){
+  const list=document.getElementById('hist-list');
+  if(!state.sessions.length){
+    list.innerHTML='<div class="empty-state"><div class="es-icon">📖</div><div class="es-title">No sessions yet</div><div>Start a topic timer to record sessions</div></div>';
+    return;
+  }
+  // Group by topicId — one row per topic showing total time across all days
+  const map={};
+  state.sessions.forEach(s=>{
+    if(!map[s.topicId]){
+      map[s.topicId]={
+        topicId:s.topicId, topicName:s.topicName,
+        topicColor:s.topicColor, subject:s.subject,
+        seconds:0, lastDate:s.date
+      };
+    }
+    map[s.topicId].seconds += s.seconds;
+    if(new Date(s.date)>new Date(map[s.topicId].lastDate))
+      map[s.topicId].lastDate=s.date;
+  });
+  // Sort by most recently studied
+  const rows=Object.values(map).sort((a,b)=>new Date(b.lastDate)-new Date(a.lastDate));
+  list.innerHTML=rows.map(r=>`
+    <div class="hist-item">
+      <div class="hist-dot" style="background:${r.topicColor||'#a78bfa'}"></div>
+      <div class="hist-info">
+        <div class="hist-topic">${esc(r.topicName)}</div>
+        <div class="hist-sub">${esc(r.subject||'General')} · Last studied ${new Date(r.lastDate).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}</div>
+      </div>
+      <div class="hist-dur">${fmtHM(r.seconds)}</div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  TASKS
+// ═══════════════════════════════════════════════════════
+function addTask(){
+  const inp=document.getElementById('task-inp'), val=inp.value.trim(); if(!val)return;
+  state.tasks.push({id:'tsk_'+Date.now(),text:val,done:false});
+  save(); inp.value=''; renderTasks();
+}
+function toggleTask(id){ const t=state.tasks.find(t=>t.id===id); if(t){t.done=!t.done;save();renderTasks();} }
+function deleteTask(id){ state.tasks=state.tasks.filter(t=>t.id!==id); save(); renderTasks(); }
+function renderTasks(){
+  const list=document.getElementById('task-list');
+  if(!state.tasks.length){list.innerHTML='<div class="empty-state"><div class="es-icon">✅</div><div class="es-title">No tasks yet</div><div>Add a task above!</div></div>';return;}
+  list.innerHTML=state.tasks.map(t=>`
+    <div class="task-item ${t.done?'done':''}">
+      <div class="task-check" onclick="toggleTask('${t.id}')">${t.done?'✓':''}</div>
+      <div class="task-label">${esc(t.text)}</div>
+      <button class="task-del" onclick="deleteTask('${t.id}')">✕</button>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  TIMETABLE
+// ═══════════════════════════════════════════════════════
+function renderTimetable(){
+  const wrap=document.getElementById('tt-wrap');
+  const todayDay=new Date().getDay();
+  let html=`<div class="tt-grid">`;
+  // Corner
+  html+=`<div class="tt-day-hdr" style="font-size:0.58rem;">Time</div>`;
+  DAYS_SHORT.forEach((d,i)=>{
+    html+=`<div class="tt-day-hdr ${i===todayDay?'today-col':''}">${d}</div>`;
+  });
+  // Rows
+  TT_SLOTS.forEach((slot,slotIdx)=>{
+    html+=`<div class="tt-time-lbl">${slot}</div>`;
+    for(let day=0;day<7;day++){
+      const entries=state.timetable.filter(e=>e.day===day&&e.slot===slotIdx);
+      html+=`<div class="tt-cell tt-cell-body">`;
+      entries.forEach(e=>{
+        html+=`<div class="tt-entry" style="background:${e.color}" title="${esc(e.title)}">
+          ${esc(e.title)}
+          <button class="tt-entry-del" onclick="deleteTTEntry('${e.id}')">✕</button>
+        </div>`;
+      });
+      html+=`</div>`;
+    }
+  });
+  html+=`</div>`;
+  wrap.innerHTML=html;
+}
+
+function openTTModal(){
+  // render color swatches
+  document.getElementById('ttm-colors').innerHTML=TT_COLORS.map((c,i)=>
+    `<div class="ttm-c-swatch${i===0?' sel':''}" style="background:${c}" onclick="selectTTColor(this,'${c}')"></div>`
+  ).join('');
+  selectedTTColor=TT_COLORS[0];
+  // pre-select today
+  document.getElementById('ttm-day').value=new Date().getDay();
+  openOverlay('tt-overlay');
+}
+function closeTTModal(){ closeOverlay('tt-overlay'); }
+function selectTTColor(el,c){
+  document.querySelectorAll('.ttm-c-swatch').forEach(d=>d.classList.remove('sel'));
+  el.classList.add('sel'); selectedTTColor=c;
+}
+function addTTEntry(){
+  const title=document.getElementById('ttm-title-inp').value.trim();
+  if(!title){showToast('Enter a title');return;}
+  state.timetable.push({
+    id:'tt_'+Date.now(),
+    day:parseInt(document.getElementById('ttm-day').value),
+    slot:parseInt(document.getElementById('ttm-slot').value),
+    title,
+    color:selectedTTColor
+  });
+  document.getElementById('ttm-title-inp').value='';
+  save(); renderTimetable(); closeTTModal(); showToast('📆 Added to timetable!');
+}
+function deleteTTEntry(id){
+  state.timetable=state.timetable.filter(e=>e.id!==id);
+  save(); renderTimetable(); showToast('Entry removed');
+}
+
+// ═══════════════════════════════════════════════════════
+//  HOURS / CHARTS
+// ═══════════════════════════════════════════════════════
+function showHoursTab(tab,el){
+  document.querySelectorAll('.hours-tab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderHours(tab);
+}
+
+const BAR_GRADIENTS=[
+  ['#a78bfa','#818cf8'],['#f472b6','#fb7185'],['#34d399','#2dd4bf'],
+  ['#fbbf24','#f97316'],['#38bdf8','#60a5fa'],['#a3e635','#4ade80'],
+  ['#e879f9','#a855f7'],['#fb923c','#f97316']
+];
+
+function renderHours(tab){
+  const chart=document.getElementById('bar-chart');
+  const lbls=document.getElementById('bar-lbls');
+  const now=new Date(); let data=[];
+  const title=document.getElementById('hours-chart-title');
+
+  if(tab==='day'){
+    title.textContent='Hourly Breakdown — Today';
+    for(let h=0;h<24;h++){
+      const s=state.sessions.filter(s=>{const d=new Date(s.date);return d.toDateString()===now.toDateString()&&d.getHours()===h;}).reduce((a,s)=>a+s.seconds,0);
+      data.push({label:h%4===0?`${h}:00`:'',seconds:s,tip:`${pad(h)}:00 — ${fmtHM(s)}`});
+    }
+  } else if(tab==='week'){
+    title.textContent='Daily Breakdown — Last 7 Days';
+    for(let i=6;i>=0;i--){
+      const d=new Date(now-i*86400000);
+      const s=state.sessions.filter(s=>new Date(s.date).toDateString()===d.toDateString()).reduce((a,s)=>a+s.seconds,0);
+      data.push({label:d.toLocaleDateString('en-IN',{weekday:'short'}),seconds:s,tip:`${d.toLocaleDateString('en-IN',{month:'short',day:'numeric'})} — ${fmtHM(s)}`});
+    }
+  } else {
+    title.textContent='Weekly Breakdown — This Month';
+    for(let w=3;w>=0;w--){
+      const s1=new Date(now-(w+1)*7*86400000), e1=new Date(now-w*7*86400000);
+      const s=state.sessions.filter(s=>{const d=new Date(s.date);return d>=s1&&d<e1;}).reduce((a,s)=>a+s.seconds,0);
+      data.push({label:`Wk${4-w}`,seconds:s,tip:`Week ${4-w} — ${fmtHM(s)}`});
+    }
+  }
+
+  const mx=Math.max(...data.map(d=>d.seconds),3600);
+  chart.innerHTML=data.map((d,i)=>{
+    const [c1,c2]=BAR_GRADIENTS[i%BAR_GRADIENTS.length];
+    return`<div class="bar-col">
+      <div class="bar-fill" style="height:${Math.max(4,(d.seconds/mx)*168)}px;background:linear-gradient(180deg,${c1},${c2})" data-tip="${d.tip}"></div>
+    </div>`;
+  }).join('');
+  lbls.innerHTML=data.map(d=>`<div style="flex:1;text-align:center;font-size:0.58rem;color:var(--text2);">${d.label}</div>`).join('');
+}
+
+function renderWeeklyBars(){
+  const wrap=document.getElementById('week-bar-chart');
+  const now=new Date(), todayDay=now.getDay();
+  const weekDays=[];
+  for(let i=6;i>=0;i--) weekDays.push(new Date(now-i*86400000));
+  const mx=Math.max(...weekDays.map(d=>state.sessions.filter(s=>new Date(s.date).toDateString()===d.toDateString()).reduce((a,s)=>a+s.seconds,0)),3600);
+  wrap.innerHTML=weekDays.map((d,i)=>{
+    const secs=state.sessions.filter(s=>new Date(s.date).toDateString()===d.toDateString()).reduce((a,s)=>a+s.seconds,0);
+    const h=Math.max(4,(secs/mx)*110);
+    const isToday=d.toDateString()===now.toDateString();
+    const [c1,c2]=BAR_GRADIENTS[i];
+    return`<div class="wbc-col${isToday?' today':''}">
+      <div class="wbc-bar-wrap">
+        <div class="wbc-bar" style="height:${h}px;background:linear-gradient(180deg,${c1},${c2})" data-tip="${d.toLocaleDateString('en-IN',{month:'short',day:'numeric'})} — ${fmtHM(secs)}"></div>
+      </div>
+      <div class="wbc-day">${DAYS_SHORT[d.getDay()]}</div>
+      <div class="wbc-val">${secs>0?fmtHM(secs):'—'}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderHeatmap(){
+  const wrap=document.getElementById('heatmap');
+  const now=new Date(); let html='';
+  for(let i=59;i>=0;i--){
+    const d=new Date(now-i*86400000), ds=d.toDateString();
+    const secs=state.sessions.filter(s=>new Date(s.date).toDateString()===ds).reduce((a,s)=>a+s.seconds,0);
+    const isToday=ds===now.toDateString();
+    let cls='';
+    if(secs>=7200) cls='l3';
+    else if(secs>=3600) cls='l2';
+    else if(secs>0) cls='l1';
+    html+=`<div class="hm-sq ${cls} ${isToday?'today':''}" title="${d.toLocaleDateString()} — ${fmtHM(secs)}"></div>`;
+  }
+  wrap.innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════════════
+//  CALENDAR + REMINDERS
+// ═══════════════════════════════════════════════════════
+function renderCalendar(){
+  const now=new Date();
+  if(!calYear){calYear=now.getFullYear();calMonth=now.getMonth();}
+  document.getElementById('cal-month-lbl').textContent=new Date(calYear,calMonth,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  const grid=document.getElementById('cal-grid');
+  const DSHORT=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let html=DSHORT.map(d=>`<div class="cal-day-hd">${d}</div>`).join('');
+  const first=new Date(calYear,calMonth,1).getDay();
+  const dim=new Date(calYear,calMonth+1,0).getDate();
+  const todayDs=now.toDateString();
+  for(let i=0;i<first;i++) html+=`<div class="cal-day empty"></div>`;
+  for(let d=1;d<=dim;d++){
+    const ds=new Date(calYear,calMonth,d).toDateString();
+    const key=dateKey(calYear,calMonth,d);
+    const hasSess=state.sessions.some(s=>new Date(s.date).toDateString()===ds);
+    const hasRem=state.reminders.some(r=>r.date===key);
+    const isToday=ds===todayDs, isSel=selectedCalDate===key;
+    let dots='';
+    if(hasSess) dots+=`<div class="cdot" style="background:var(--c1)"></div>`;
+    if(hasRem)  dots+=`<div class="cdot" style="background:var(--p1)"></div>`;
+    html+=`<div class="cal-day ${isToday?'today':''} ${isSel?'selected':''}" onclick="selectDay(${calYear},${calMonth},${d})">
+      ${d}<div class="cal-dots">${dots}</div>
+    </div>`;
+  }
+  grid.innerHTML=html;
+}
+
+function changeMonth(dir){
+  calMonth+=dir;
+  if(calMonth<0){calMonth=11;calYear--;} if(calMonth>11){calMonth=0;calYear++;}
+  renderCalendar();
+}
+
+function selectDay(y,m,d){
+  selectedCalDate=dateKey(y,m,d);
+  renderCalendar();
+  document.getElementById('rem-date-lbl').textContent=new Date(y,m,d).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('rem-form').style.display='flex';
+  document.getElementById('rem-form').style.flexDirection='column';
+  renderRemList();
+}
+
+function renderRemList(){
+  const list=document.getElementById('rem-list');
+  if(!selectedCalDate){list.innerHTML='<div class="rem-empty"><div class="rem-empty-icon">📅</div>Select a date</div>';return;}
+  const rems=state.reminders.filter(r=>r.date===selectedCalDate).sort((a,b)=>a.time.localeCompare(b.time));
+  if(!rems.length){list.innerHTML='<div class="rem-empty"><div class="rem-empty-icon">🗓</div>No reminders for this day</div>';return;}
+  list.innerHTML=rems.map(r=>`
+    <div class="rem-item">
+      <div class="rem-prio-dot" style="background:${PRIO_CLR[r.priority]||'#8888aa'}"></div>
+      <div class="rem-info">
+        <div class="rem-title">${esc(r.title)}</div>
+        <div class="rem-meta">${r.time?'⏰ '+r.time+' · ':''}<span style="color:${PRIO_CLR[r.priority]}">${r.priority} priority</span></div>
+      </div>
+      <button class="rem-del" onclick="deleteReminder('${r.id}')">✕</button>
+    </div>
+  `).join('');
+}
+
+function setPrio(p,el){
+  selectedPrio=p;
+  document.querySelectorAll('.prio-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function addReminder(){
+  if(!selectedCalDate){showToast('Select a date first');return;}
+  const title=document.getElementById('rem-title-inp').value.trim();
+  if(!title){showToast('Enter a reminder title');return;}
+  const time=document.getElementById('rem-time-inp').value;
+  state.reminders.push({id:'rem_'+Date.now(),date:selectedCalDate,title,time,priority:selectedPrio,fired:false});
+  document.getElementById('rem-title-inp').value='';
+  save(); renderRemList(); renderCalendar(); showToast('📌 Reminder added!');
+  if(Notification&&Notification.permission==='default') Notification.requestPermission();
+}
+
+function deleteReminder(id){
+  state.reminders=state.reminders.filter(r=>r.id!==id);
+  save(); renderRemList(); renderCalendar(); showToast('Reminder deleted');
+}
+
+// Check every 30s
+function checkReminders(){
+  const now=new Date(), tk=today(), nt=`${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  state.reminders.forEach(r=>{
+    if(r.date===tk&&r.time===nt&&!r.fired){
+      r.fired=true; save(); showToast(`🔔 ${r.title}`);
+      if(Notification&&Notification.permission==='granted') new Notification('📌 StudyFlow',{body:r.title});
+    }
+  });
+}
+setInterval(checkReminders,30000); checkReminders();
+
+// ═══════════════════════════════════════════════════════
+//  ALARM / FOCUS TIMER (background-aware)
+// ═══════════════════════════════════════════════════════
+let alarmStartTs = null;  // timestamp when alarm started
+
+function openAlarmModal(){ openOverlay('alarm-overlay'); }
+function closeAlarmModal(){ closeOverlay('alarm-overlay'); }
+function setPreset(mins){ document.getElementById('am-h').value=Math.floor(mins/60); document.getElementById('am-m').value=mins%60; }
+
+function startAlarm(){
+  const h=parseInt(document.getElementById('am-h').value)||0;
+  const m=parseInt(document.getElementById('am-m').value)||0;
+  const total=h*3600+m*60;
+  if(total<=0){showToast('Set a valid duration');return;}
+  alarmTotal=total; alarmRemaining=total;
+  alarmStartTs=Date.now();
+  alarmLabel=document.getElementById('am-label-inp').value.trim()||'Focus Session';
+  alarmRunning=true;
+  // Persist alarm state for recovery
+  localStorage.setItem('sf_alarm',JSON.stringify({total,startTs:alarmStartTs,label:alarmLabel}));
+  document.getElementById('am-start').style.display='none';
+  document.getElementById('am-stop').style.display='block';
+  const nav=document.getElementById('alarm-nav');
+  nav.classList.add('running'); nav.classList.remove('danger');
+  document.getElementById('an-label').textContent=alarmLabel;
+  if(alarmInterval) clearInterval(alarmInterval);
+  tickAlarm();
+  alarmInterval=setInterval(tickAlarm,1000);
+}
+
+function tickAlarm(){
+  // Use timestamp diff so background time is counted
+  const elapsed=alarmStartTs?Math.floor((Date.now()-alarmStartTs)/1000):0;
+  alarmRemaining=Math.max(0,alarmTotal-elapsed);
+  if(alarmRemaining<=0){fireAlarm();return;}
+  const frac=alarmTotal>0?alarmRemaining/alarmTotal:0;
+  const offset=RING_C*(1-frac);
+  const prog=document.getElementById('ring-prog');
+  if(prog){prog.style.strokeDashoffset=offset; prog.style.stroke=frac>0.5?'#fbbf24':frac>0.15?'#f97316':'#fb7185';}
+  const disp=fmtAlarm(alarmRemaining);
+  const rt=document.getElementById('ring-time'); if(rt) rt.textContent=disp;
+  const rl=document.getElementById('ring-lbl'); if(rl) rl.textContent=alarmLabel;
+  document.getElementById('an-time').textContent=disp;
+  const nav=document.getElementById('alarm-nav');
+  if(alarmRemaining<=60){nav.classList.add('danger');nav.classList.remove('running');}
+}
+
+function stopAlarm(){
+  clearInterval(alarmInterval); alarmInterval=null; alarmRunning=false; alarmStartTs=null;
+  localStorage.removeItem('sf_alarm');
+  resetAlarmUI(); stopBeep();
+}
+
+function resetAlarmUI(){
+  document.getElementById('am-start').style.display='block';
+  document.getElementById('am-stop').style.display='none';
+  const nav=document.getElementById('alarm-nav');
+  nav.classList.remove('running','danger');
+  document.getElementById('an-time').textContent='Focus Timer';
+  document.getElementById('an-label').textContent='click to set';
+  const prog=document.getElementById('ring-prog');
+  if(prog){prog.style.strokeDashoffset=0; prog.style.stroke='#fbbf24';}
+  const rt=document.getElementById('ring-time'); if(rt) rt.textContent='00:00';
+  const rl=document.getElementById('ring-lbl'); if(rl) rl.textContent='ready';
+}
+
+function fireAlarm(){
+  clearInterval(alarmInterval); alarmInterval=null; alarmRunning=false; alarmStartTs=null;
+  localStorage.removeItem('sf_alarm');
+  document.getElementById('alarm-nav').classList.remove('running','danger');
+  document.getElementById('an-time').textContent='Done ✓';
+  document.getElementById('an-label').textContent='session complete';
+  document.getElementById('am-start').style.display='block';
+  document.getElementById('am-stop').style.display='none';
+  const prog=document.getElementById('ring-prog');
+  if(prog){prog.style.strokeDashoffset=RING_C; prog.style.stroke='#34d399';}
+  const rt=document.getElementById('ring-time'); if(rt) rt.textContent='✓';
+  const rl=document.getElementById('ring-lbl'); if(rl) rl.textContent='Done!';
+  document.getElementById('fire-msg').textContent=`"${alarmLabel}" complete! Excellent work! 🎉`;
+  document.getElementById('fire-overlay').classList.add('open');
+  startBeep();
+  if(Notification&&Notification.permission==='granted') new Notification('⏰ StudyFlow — Time Up!',{body:`${alarmLabel} is complete!`});
+}
+
+function dismissAlarm(){
+  document.getElementById('fire-overlay').classList.remove('open');
+  closeOverlay('alarm-overlay');
+  stopBeep();
+  setTimeout(resetAlarmUI,300);
+}
+
+// Restore alarm if page reloaded mid-alarm
+function restoreAlarm(){
+  const saved=localStorage.getItem('sf_alarm');
+  if(!saved)return;
+  try{
+    const {total,startTs,label}=JSON.parse(saved);
+    const elapsed=Math.floor((Date.now()-startTs)/1000);
+    const remaining=total-elapsed;
+    if(remaining>0){
+      alarmTotal=total; alarmRemaining=remaining;
+      alarmStartTs=startTs; alarmLabel=label; alarmRunning=true;
+      document.getElementById('am-h').value=Math.floor(total/3600);
+      document.getElementById('am-m').value=Math.floor((total%3600)/60);
+      document.getElementById('am-label-inp').value=label;
+      document.getElementById('am-start').style.display='none';
+      document.getElementById('am-stop').style.display='block';
+      document.getElementById('alarm-nav').classList.add('running');
+      document.getElementById('an-label').textContent=label;
+      tickAlarm();
+      if(alarmInterval) clearInterval(alarmInterval);
+      alarmInterval=setInterval(tickAlarm,1000);
+      showToast(`⏰ Focus timer resumed: ${fmtAlarm(remaining)} left`);
+    } else {
+      // alarm fired while we were away
+      localStorage.removeItem('sf_alarm');
+      alarmLabel=label;
+      document.getElementById('fire-msg').textContent=`"${label}" timer completed while screen was off! 🎉`;
+      document.getElementById('fire-overlay').classList.add('open');
+      startBeep();
+    }
+  }catch(e){localStorage.removeItem('sf_alarm');}
+}
+
+// pageshow event also restores alarm (iOS BFCache return)
+window.addEventListener('pageshow', ()=>{ if(!alarmRunning) restoreAlarm(); });
+
+// Web Audio Beep
+function startBeep(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; beepCtx=new AC();
+    function beep(){
+      const o=beepCtx.createOscillator(), g=beepCtx.createGain();
+      o.connect(g); g.connect(beepCtx.destination);
+      o.type='sine'; o.frequency.value=880;
+      g.gain.setValueAtTime(0.6,beepCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,beepCtx.currentTime+0.5);
+      o.start(); o.stop(beepCtx.currentTime+0.5);
+    }
+    beep(); beepInterval=setInterval(beep,900);
+  }catch(e){}
+}
+function stopBeep(){
+  if(beepInterval){clearInterval(beepInterval);beepInterval=null;}
+  if(beepCtx){try{beepCtx.close();}catch(e){} beepCtx=null;}
+}
+
+// ═══════════════════════════════════════════════════════
+//  EXAM COUNTDOWN CALCULATOR
+// ═══════════════════════════════════════════════════════
+const EXAM_COLORS=['#34d399','#fbbf24','#f472b6','#38bdf8','#a78bfa','#fb7185','#f97316','#a3e635'];
+
+function openExamModal(){
+  // set default date to 30 days from now
+  const d=new Date(Date.now()+30*86400000);
+  document.getElementById('exam-date-inp').value=d.toISOString().slice(0,10);
+  openOverlay('exam-overlay');
+  renderExamList();
+}
+
+function addExam(){
+  const name=document.getElementById('exam-name-inp').value.trim();
+  const date=document.getElementById('exam-date-inp').value;
+  if(!name){showToast('Enter exam name');return;}
+  if(!date){showToast('Pick a date');return;}
+  const examDate=new Date(date+'T00:00:00');
+  if(examDate<new Date()){showToast('Pick a future date');return;}
+  state.exams.push({id:'ex_'+Date.now(),name,date});
+  document.getElementById('exam-name-inp').value='';
+  save(); renderExamList(); showToast('🎯 Exam added!');
+}
+
+function deleteExam(id){
+  state.exams=state.exams.filter(e=>e.id!==id);
+  save(); renderExamList(); showToast('Exam removed');
+}
+
+function renderExamList(){
+  const list=document.getElementById('exam-list');
+  if(!state.exams.length){
+    list.innerHTML='<div style="text-align:center;padding:30px;color:var(--text2);font-size:0.78rem;"><div style="font-size:2.5rem;margin-bottom:8px;">🎓</div>No exams added yet</div>';
+    return;
+  }
+  const now=new Date(); now.setHours(0,0,0,0);
+  const sorted=[...state.exams].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  list.innerHTML=sorted.map((ex,i)=>{
+    const examD=new Date(ex.date+'T00:00:00'); examD.setHours(0,0,0,0);
+    const diffMs=examD-now;
+    const days=Math.ceil(diffMs/86400000);
+    const clr=EXAM_COLORS[i%EXAM_COLORS.length];
+    const isUrgent=days<=7&&days>0;
+    const isPast=days<0;
+    const isToday=days===0;
+    let daysLabel='', daysColor=clr, urgentClass='';
+    if(isPast){ daysLabel='Passed'; daysColor='var(--text3)'; }
+    else if(isToday){ daysLabel='TODAY!'; daysColor='var(--p2)'; urgentClass='exam-urgent'; }
+    else if(days===1){ daysLabel='TOMORROW'; daysColor='var(--p2)'; urgentClass='exam-urgent'; }
+    else { daysLabel='days left'; }
+    const dateStr=new Date(ex.date+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+    // Progress bar: assume 100 days prep window
+    const totalPrep=100, elapsed=Math.max(0,totalPrep-days);
+    const pct=isPast?100:Math.min(100,Math.round((elapsed/totalPrep)*100));
+    return`<div class="exam-item ${urgentClass}" style="border-color:${clr}30;">
+      <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:${daysColor};border-radius:4px 0 0 4px;"></div>
+      <div class="exam-item-info">
+        <div class="exam-item-name">${esc(ex.name)}</div>
+        <div class="exam-item-date">📅 ${dateStr}</div>
+        <div style="margin-top:8px;background:var(--surface3);border-radius:4px;height:4px;overflow:hidden;">
+          <div style="height:100%;width:${pct}%;background:${daysColor};transition:width 0.5s;border-radius:4px;"></div>
+        </div>
+        <div style="font-size:0.58rem;color:var(--text2);margin-top:3px;">${isPast?'Exam passed':pct+'% of prep time used'}</div>
+      </div>
+      <div class="exam-countdown-box">
+        <div class="exam-days-num" style="color:${daysColor}">${isPast?'—':Math.abs(days)}</div>
+        <div class="exam-days-lbl">${daysLabel}</div>
+      </div>
+      <button class="exam-del" onclick="deleteExam('${ex.id}')">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  BACKUP
+// ═══════════════════════════════════════════════════════
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`studyflow-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); showToast('✅ Backup downloaded!');
+}
+function importData(e){
+  const file=e.target.files[0]; if(!file)return;
+  const r=new FileReader();
+  r.onload=ev=>{try{state=JSON.parse(ev.target.result);save();init();showToast('✅ Data restored!');}catch{showToast('Invalid backup file');}};
+  r.readAsText(file);
+}
+function clearAll(){
+  if(!confirm('Delete ALL data permanently? This cannot be undone.'))return;
+  state={subjects:[],topics:[],sessions:[],tasks:[],reminders:[],timetable:[],streak:0,lastStudyDate:null};
+  timers={};save();init();showToast('All data cleared');
+}
+
+// ═══════════════════════════════════════════════════════
+//  OVERLAY / TOAST HELPERS
+// ═══════════════════════════════════════════════════════
+function openOverlay(id){ document.getElementById(id).classList.add('open'); }
+function closeOverlay(id){ document.getElementById(id).classList.remove('open'); }
+['alarm-overlay','tt-overlay','del-overlay','exam-overlay','notif-overlay'].forEach(id=>{
+  document.getElementById(id)?.addEventListener('click',function(e){if(e.target===this)closeOverlay(id);});
+});
+
+let toastTm;
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTm); toastTm=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+function init(){
+  timers={};
+  renderSidebar();
+  selectSubject(null);
+  document.getElementById('streak-num').textContent=state.streak||0;
+  if(Notification&&Notification.permission==='default') Notification.requestPermission();
+  // Restore running timers from crash/refresh
+  setTimeout(()=>{
+    restoreRunningTimers();
+    restoreAlarm();
+  },200);
+}
+
+load();
+init();
+setInterval(updateStats,1000);
+
+// ── SERVICE WORKER for background operation on mobile ──
+if('serviceWorker' in navigator){
+  const swCode=`
+self.addEventListener('install',e=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>new Response(''))));
+`;
+  const blob=new Blob([swCode],{type:'application/javascript'});
+  const swUrl=URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(()=>{});
+}
+
+// ═══════════════════════════════════════════════════════
+//  STUDY NOTIFICATION SYSTEM
+//  Sends phone/browser notifications after studying for
+//  a configured duration. Works in background via timestamps.
+// ═══════════════════════════════════════════════════════
+
+// notifRules: [{id, label, seconds, enabled}]
+// Stored in localStorage under 'sf_notif_rules'
+// Fired state: 'sf_notif_fired' = {ruleId_topicId: timestamp}
+
+let notifRules = [];
+let notifFired = {};   // tracks which rule+topic combos fired today
+
+function loadNotifRules(){
+  try{ notifRules = JSON.parse(localStorage.getItem('sf_notif_rules')||'[]'); }catch(e){ notifRules=[]; }
+  try{ notifFired = JSON.parse(localStorage.getItem('sf_notif_fired')||'{}'); }catch(e){ notifFired={}; }
+  // Clear fired map at midnight
+  const todayStr = new Date().toDateString();
+  if(localStorage.getItem('sf_notif_fired_date') !== todayStr){
+    notifFired = {};
+    localStorage.setItem('sf_notif_fired','{}');
+    localStorage.setItem('sf_notif_fired_date', todayStr);
+  }
+}
+function saveNotifRules(){
+  localStorage.setItem('sf_notif_rules', JSON.stringify(notifRules));
+  localStorage.setItem('sf_notif_fired', JSON.stringify(notifFired));
+}
+
+// ── Permission ───────────────────────────────────────────
+function updateNotifPermUI(){
+  const perm = Notification?.permission || 'denied';
+  const box   = document.getElementById('notif-perm-box');
+  const icon  = document.getElementById('notif-perm-icon');
+  const title = document.getElementById('notif-perm-title');
+  const desc  = document.getElementById('notif-perm-desc');
+  const btn   = document.getElementById('notif-perm-btn');
+  const navBtn= document.getElementById('notif-nav-btn');
+  const navLbl= document.getElementById('notif-nav-label');
+  if(perm==='granted'){
+    icon.textContent='🔔'; title.textContent='Notifications enabled ✓';
+    desc.textContent='StudyFlow will alert you when your study goal duration is reached.';
+    btn.textContent='Enabled'; btn.disabled=true; btn.className='notif-perm-btn';
+    box.style.borderColor='rgba(52,211,153,0.4)';
+    navBtn.classList.add('granted'); navBtn.classList.remove('denied');
+    navLbl.textContent='Notify ✓';
+  } else if(perm==='denied'){
+    icon.textContent='🚫'; title.textContent='Notifications blocked';
+    desc.textContent='Please enable notifications for this site in your browser / phone settings, then reload.';
+    btn.textContent='Blocked'; btn.disabled=true; btn.className='notif-perm-btn denied-btn';
+    box.style.borderColor='rgba(248,113,113,0.3)';
+    navBtn.classList.add('denied'); navBtn.classList.remove('granted');
+    navLbl.textContent='Notify 🚫';
+  } else {
+    icon.textContent='🔕'; title.textContent='Notifications not enabled';
+    desc.textContent='Tap Enable to allow StudyFlow to send you study goal alerts on your phone.';
+    btn.textContent='Enable'; btn.disabled=false; btn.className='notif-perm-btn';
+    box.style.borderColor='';
+    navBtn.classList.remove('granted','denied');
+    navLbl.textContent='Notify';
+  }
+}
+
+async function requestNotifPermission(){
+  if(!('Notification' in window)){ showToast('Notifications not supported in this browser'); return; }
+  const result = await Notification.requestPermission();
+  updateNotifPermUI();
+  if(result==='granted') showToast('🔔 Notifications enabled!');
+  else showToast('Notifications blocked — check browser settings');
+}
+
+// ── Open modal ───────────────────────────────────────────
+function openNotifModal(){
+  loadNotifRules();
+  updateNotifPermUI();
+  renderNotifRules();
+  // wire up custom duration toggle
+  const sel = document.getElementById('notif-dur-sel');
+  sel.onchange = ()=>{
+    document.getElementById('notif-custom-row').style.display =
+      sel.value==='custom' ? 'block' : 'none';
+  };
+  openOverlay('notif-overlay');
+}
+
+// ── Add rule ─────────────────────────────────────────────
+function addNotifRule(){
+  const label = document.getElementById('notif-label-inp').value.trim() || 'Study goal reached!';
+  const sel   = document.getElementById('notif-dur-sel');
+  let seconds;
+  if(sel.value==='custom'){
+    const h = parseInt(document.getElementById('notif-custom-h').value)||0;
+    const m = parseInt(document.getElementById('notif-custom-m').value)||0;
+    seconds = h*3600 + m*60;
+    if(seconds<=0){ showToast('Set a valid custom duration'); return; }
+  } else {
+    seconds = parseInt(sel.value);
+  }
+  notifRules.push({ id:'nr_'+Date.now(), label, seconds, enabled:true });
+  document.getElementById('notif-label-inp').value = '';
+  saveNotifRules();
+  renderNotifRules();
+  showToast('🔔 Notification rule added!');
+}
+
+// ── Render list ───────────────────────────────────────────
+function renderNotifRules(){
+  const list = document.getElementById('notif-list');
+  if(!notifRules.length){
+    list.innerHTML='<div style="text-align:center;padding:24px;color:var(--text2);font-size:0.75rem;"><div style="font-size:2rem;margin-bottom:6px;">🔔</div>No rules yet — add one above</div>';
+    return;
+  }
+  list.innerHTML = notifRules.map(r=>{
+    const hh=Math.floor(r.seconds/3600), mm=Math.floor((r.seconds%3600)/60);
+    const durStr = hh>0 ? `${hh}h ${mm>0?mm+'m':''}` : `${mm} min`;
+    return`<div class="notif-item">
+      <div class="notif-item-icon">🔔</div>
+      <div class="notif-item-info">
+        <div class="notif-item-label">${esc(r.label)}</div>
+        <div class="notif-item-meta">Fires after ${durStr} of continuous study</div>
+      </div>
+      <div class="notif-item-badge">${durStr}</div>
+      <button class="notif-item-toggle ${r.enabled?'on':'off'}" 
+        onclick="toggleNotifRule('${r.id}')" title="${r.enabled?'Disable':'Enable'}"></button>
+      <button class="notif-del-btn" onclick="deleteNotifRule('${r.id}')">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function toggleNotifRule(id){
+  const r = notifRules.find(r=>r.id===id);
+  if(r){ r.enabled=!r.enabled; saveNotifRules(); renderNotifRules(); }
+}
+function deleteNotifRule(id){
+  notifRules = notifRules.filter(r=>r.id!==id);
+  saveNotifRules(); renderNotifRules(); showToast('Rule deleted');
+}
+
+// ── Fire notification ─────────────────────────────────────
+function fireStudyNotification(rule, topicName, elapsed){
+  const hh=Math.floor(elapsed/3600), mm=Math.floor((elapsed%3600)/60);
+  const timeStr=hh>0?`${hh}h ${mm}m`:`${mm}m`;
+  const body = `${topicName} — You've been studying for ${timeStr}. ${rule.label}`;
+  const title = '📚 StudyFlow — Goal Reached!';
+
+  // Native notification (works on phone when page is open)
+  if(Notification?.permission==='granted'){
+    try{
+      new Notification(title, {
+        body, icon:'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>',
+        badge:'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔔</text></svg>',
+        tag:'studyflow-'+rule.id,
+        renotify:true
+      });
+    }catch(e){}
+  }
+
+  // In-app popup fallback (always shown)
+  const popup = document.getElementById('notif-popup');
+  document.getElementById('notif-popup-title').textContent = title;
+  document.getElementById('notif-popup-body').textContent  = body;
+  popup.classList.add('show');
+  setTimeout(()=>popup.classList.remove('show'), 7000);
+
+  // Audio chime
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    const ctx=new AC();
+    [[523,0],[659,0.15],[784,0.3],[1047,0.5]].forEach(([freq,t])=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type='sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0,ctx.currentTime+t);
+      g.gain.linearRampToValueAtTime(0.3,ctx.currentTime+t+0.05);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+t+0.5);
+      o.start(ctx.currentTime+t); o.stop(ctx.currentTime+t+0.6);
+    });
+  }catch(e){}
+
+  showToast(`🔔 ${rule.label}`);
+}
+
+// ── Check rules every second (called from the timer interval) ──────────────
+function checkNotifRules(){
+  if(!notifRules.length) return;
+  const todayStr = new Date().toDateString();
+
+  Object.keys(timers).forEach(id=>{
+    const tmr = timers[id];
+    if(!tmr.running) return;
+    const elapsed = _timerTotal(tmr);   // real elapsed using timestamp
+    const topic   = state.topics.find(t=>t.id===id);
+    const name    = topic ? topic.name : 'Topic';
+
+    notifRules.forEach(rule=>{
+      if(!rule.enabled) return;
+      const fireKey = rule.id+'_'+id+'_'+todayStr;
+      if(notifFired[fireKey]) return;  // already fired today for this topic
+
+      // Fire when elapsed crosses the threshold
+      if(elapsed >= rule.seconds){
+        notifFired[fireKey] = Date.now();
+        saveNotifRules();
+        fireStudyNotification(rule, name, elapsed);
+      }
+    });
+  });
+}
+
+// Hook into the existing 1-second interval (called from inside timer intervals)
+// We add a separate global interval for notifications
+setInterval(checkNotifRules, 5000);  // check every 5 seconds
+
+// Also call on reconcile (wake from background)
+const _origReconcile = reconcileTimersOnWake;
+reconcileTimersOnWake = function(){
+  _origReconcile();
+  checkNotifRules();
+};
+
+// Load rules on startup
+loadNotifRules();
+updateNotifPermUI();
+
+</script>
+
+<!-- ═══ STUDY NOTIFICATION MODAL ═══ -->
+<div class="overlay" id="notif-overlay">
+  <div class="notif-modal">
+    <button class="notif-close" onclick="closeOverlay('notif-overlay')">✕</button>
+    <div class="notif-modal-title">🔔 Study Notifications</div>
+    <div class="notif-modal-sub">Get a phone notification after studying for a set duration. Works even when the app is in the background.</div>
+
+    <!-- Permission status -->
+    <div class="notif-perm-box" id="notif-perm-box">
+      <div class="notif-perm-icon" id="notif-perm-icon">🔕</div>
+      <div class="notif-perm-text">
+        <div class="notif-perm-title" id="notif-perm-title">Notifications not enabled</div>
+        <div class="notif-perm-desc" id="notif-perm-desc">Allow notifications so StudyFlow can alert you when your study goal is reached.</div>
+      </div>
+      <button class="notif-perm-btn" id="notif-perm-btn" onclick="requestNotifPermission()">Enable</button>
+    </div>
+
+    <!-- Add new notification rule -->
+    <div class="notif-section-title">Add Notification Rule</div>
+    <div class="notif-add-row">
+      <div class="notif-field">
+        <label>Label (optional)</label>
+        <input type="text" id="notif-label-inp" placeholder="e.g. Take a break!">
+      </div>
+      <div class="notif-field">
+        <label>After</label>
+        <select id="notif-dur-sel">
+          <option value="300">5 min</option>
+          <option value="600">10 min</option>
+          <option value="900">15 min</option>
+          <option value="1200">20 min</option>
+          <option value="1500" selected>25 min</option>
+          <option value="1800">30 min</option>
+          <option value="2700">45 min</option>
+          <option value="3600">1 hour</option>
+          <option value="5400">1.5 hrs</option>
+          <option value="7200">2 hours</option>
+          <option value="10800">3 hours</option>
+          <option value="custom">Custom…</option>
+        </select>
+      </div>
+      <button class="notif-add-btn" onclick="addNotifRule()">+ Add</button>
+    </div>
+    <!-- Custom duration input (hidden by default) -->
+    <div id="notif-custom-row" style="display:none;margin-bottom:14px;">
+      <div class="notif-field" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label>Hours</label>
+          <input type="number" id="notif-custom-h" min="0" max="12" value="0" placeholder="0">
+        </div>
+        <div>
+          <label>Minutes</label>
+          <input type="number" id="notif-custom-m" min="0" max="59" value="30" placeholder="30">
+        </div>
+      </div>
+    </div>
+
+    <!-- Rule list -->
+    <div class="notif-section-title" style="margin-top:4px;">Active Rules</div>
+    <div class="notif-list" id="notif-list">
+      <div style="text-align:center;padding:24px;color:var(--text2);font-size:0.75rem;">
+        <div style="font-size:2rem;margin-bottom:6px;">🔔</div>No rules yet — add one above
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- In-app notification popup (fallback when Notification API unavailable) -->
+<div class="notif-popup" id="notif-popup">
+  <button class="notif-popup-close" onclick="document.getElementById('notif-popup').classList.remove('show')">✕</button>
+  <div class="notif-popup-title"><span>🔔</span><span id="notif-popup-title">Study Goal Reached!</span></div>
+  <div class="notif-popup-body" id="notif-popup-body"></div>
+</div>
+
+</body>
+</html>
